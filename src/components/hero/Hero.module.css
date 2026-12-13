@@ -1,0 +1,54 @@
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  min-height: calc(100svh - var(--status-height));
+  padding: var(--gutter);
+}
+
+.copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 1.75rem;
+  max-width: 40rem;
+}
+
+.title {
+  font-size: var(--step-4);
+  font-stretch: 125%;
+  font-weight: 760;
+  line-height: 0.98;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.lede {
+  max-width: 34rem;
+  color: var(--text-dim);
+  font-size: var(--step-1);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.star {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.star:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.count {
+  padding: 0.1rem 0.45rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 999px;
+  color: var(--text-dim);
+  font: 500 var(--step--1) / 1.4 var(--font-mono);
+}

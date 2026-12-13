@@ -1,0 +1,66 @@
+.bar {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 1ch;
+  height: var(--status-height);
+  padding: 0 0.75ch;
+  background: var(--status);
+  color: var(--status-ink);
+  font: 400 0.8125rem / 1 var(--font-mono);
+  white-space: nowrap;
+}
+
+.session {
+  flex: none;
+}
+
+.windows {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.windows a,
+.github {
+  display: block;
+  padding: 0.35rem 0.5ch;
+  text-decoration: none;
+}
+
+.windows a:hover,
+.github:hover {
+  background: rgb(13 18 24 / 0.12);
+}
+
+.windows a[aria-current] {
+  font-weight: 700;
+}
+
+.github {
+  flex: none;
+}
+
+.clock {
+  flex: none;
+  min-width: 5ch;
+  text-align: right;
+}
+
+.bar :focus-visible {
+  outline-color: var(--status-ink);
+  outline-offset: -2px;
+}
+
+@media (max-width: 40rem) {
+  .clock {
+    display: none;
+  }
+}

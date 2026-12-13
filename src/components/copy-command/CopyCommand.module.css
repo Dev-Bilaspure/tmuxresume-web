@@ -1,0 +1,51 @@
+.command {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 1rem;
+  max-width: 100%;
+  padding: 0.55rem 0.55rem 0.55rem 1rem;
+  border: 1px solid var(--panel-edge);
+  border-radius: 6px;
+  background: var(--panel);
+  font-size: var(--step--1);
+}
+
+.command code {
+  flex: 1;
+  min-width: 0;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.prompt {
+  margin-right: 0.75ch;
+  color: var(--saved);
+}
+
+.copy {
+  flex: none;
+  padding: 0.4rem 0.8rem;
+  border: 0;
+  border-radius: 4px;
+  background: var(--text);
+  color: var(--night);
+  font: 600 var(--step--1) / 1 var(--font-sans);
+  cursor: pointer;
+}
+
+.copy:hover {
+  background: #fff;
+}
+
+@media (max-width: 40rem) {
+  .command {
+    align-items: start;
+  }
+
+  .command code {
+    padding-top: 0.25rem;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}

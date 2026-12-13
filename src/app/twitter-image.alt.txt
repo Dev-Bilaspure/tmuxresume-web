@@ -1,0 +1,1 @@
+tmuxresume: save and restore tmux sessions across reboots, with a tmux session restored after a reboot

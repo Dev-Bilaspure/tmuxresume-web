@@ -1,69 +1,32 @@
-import Image from "next/image";
+import { Hero } from "@/components/hero/Hero";
+import { Install } from "@/components/install/Install";
+import { StatusBar } from "@/components/status-bar/StatusBar";
+import { starCount } from "@/lib/github";
 import styles from "./page.module.css";
 
-export default function Home() {
+const upcoming = [
+  { id: "by-hand", title: "Rebuilding by hand", line: "Nine steps after every reboot, or one command." },
+  { id: "watcher", title: "It never saves the shutdown", line: "Additions are saved at the next check; a removal waits 15 seconds first." },
+  { id: "history", title: "Older snapshots, kept", line: "The last 20, the last of each hour for a day, and of each day for a week." },
+  { id: "agents", title: "Your conversations come back", line: "Claude Code, Codex and OpenCode, each on the conversation it had open." },
+  { id: "lab", title: "Try it", line: "Close a pane, reboot, and restore, in a simulation in your browser." },
+];
+
+export default async function Home() {
+  const stars = await starCount();
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
+    <>
+      <main>
+        <Hero stars={stars} />
+        {upcoming.map(({ id, title, line }) => (
+          <section key={id} id={id} className={styles.section} aria-labelledby={`${id}-title`}>
+            <h2 id={`${id}-title`}>{title}</h2>
+            <p>{line}</p>
+          </section>
+        ))}
+        <Install />
       </main>
-    </div>
+      <StatusBar stars={stars} />
+    </>
   );
 }
