@@ -1,0 +1,19 @@
+.section {
+  display: grid;
+  align-content: center;
+  gap: 1rem;
+  min-height: 80svh;
+  padding: var(--gutter);
+}
+
+.section h2 {
+  font-size: var(--step-2);
+  font-stretch: 112%;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+}
+
+.section p {
+  max-width: var(--measure);
+  color: var(--text-dim);
+}
