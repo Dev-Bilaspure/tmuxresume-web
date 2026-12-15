@@ -3,10 +3,14 @@
 }
 
 .stage {
+  position: absolute;
+  inset: 0;
+}
+
+.pin {
   position: sticky;
   top: 0;
   height: 100svh;
-  margin-bottom: -100svh;
   overflow: hidden;
 }
 

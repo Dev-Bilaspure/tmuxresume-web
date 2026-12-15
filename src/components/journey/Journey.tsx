@@ -110,7 +110,9 @@ export function Journey({ children }: { children: ReactNode }) {
   return (
     <div ref={root} className={styles.journey}>
       <div className={styles.stage}>
-        <canvas ref={canvas} className={ready ? styles.ready : undefined} aria-hidden="true" />
+        <div className={styles.pin}>
+          <canvas ref={canvas} className={ready ? styles.ready : undefined} aria-hidden="true" />
+        </div>
       </div>
       {chapters.map(({ id, travel, captions }, i) => (
         <section
