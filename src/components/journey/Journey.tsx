@@ -54,9 +54,16 @@ const chapters: Chapter[] = [
   },
 ];
 
-function supportsWebGL() {
+const softwareRenderer = /swiftshader|llvmpipe|softpipe|software/i;
+
+function hardwareWebGL() {
   try {
-    return !!document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    const gl = document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
+    if (!gl) return false;
+    const info = gl.getExtension("WEBGL_debug_renderer_info");
+    const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
+    gl.getExtension("WEBGL_lose_context")?.loseContext();
+    return !softwareRenderer.test(renderer);
   } catch {
     return false;
   }
@@ -98,8 +105,9 @@ export function Journey({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!supportsWebGL()) {
-      root.current?.setAttribute("data-still", "");
+    const still = () => root.current?.setAttribute("data-still", "");
+    if (!hardwareWebGL()) {
+      still();
       return;
     }
     let cancelled = false;
@@ -109,7 +117,17 @@ export function Journey({ children }: { children: ReactNode }) {
         const journey = root.current;
         if (cancelled || !canvas.current || !journey) return;
         const sections = [...journey.querySelectorAll<HTMLElement>("[data-chapter]")];
-        stop = mountStage(canvas.current, journey, sections, () => setReady(true));
+        stop = mountStage(
+          canvas.current,
+          journey,
+          sections,
+          () => setReady(true),
+          () => {
+            setReady(false);
+            still();
+            setTimeout(() => stop?.());
+          },
+        );
       });
     let idle = 0;
     const whenIdle = () => {

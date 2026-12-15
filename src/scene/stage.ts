@@ -55,10 +55,11 @@ export function mountStage(
   root: HTMLElement,
   chapters: HTMLElement[],
   onReady: () => void,
+  onSlow: () => void,
 ): () => void {
   let stopped = false;
   let stop = () => {};
-  build(canvas, root, chapters, onReady).then((dispose) => {
+  build(canvas, root, chapters, onReady, onSlow).then((dispose) => {
     if (stopped) dispose();
     else stop = dispose;
   });
@@ -92,7 +93,13 @@ function syncUniforms(from: ShaderMaterial, to: ShaderMaterial) {
   }
 }
 
-async function build(canvas: HTMLCanvasElement, root: HTMLElement, chapters: HTMLElement[], onReady: () => void) {
+async function build(
+  canvas: HTMLCanvasElement,
+  root: HTMLElement,
+  chapters: HTMLElement[],
+  onReady: () => void,
+  onSlow: () => void,
+) {
   const family = getComputedStyle(document.documentElement).getPropertyValue("--font-neon").trim() || "monospace";
   const font = `400 ${fontSize}px ${family}`;
   await document.fonts.load(font, "tmuxresume");
@@ -359,7 +366,8 @@ async function build(canvas: HTMLCanvasElement, root: HTMLElement, chapters: HTM
 
   function tick(now: number) {
     frame = 0;
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const interval = now - last;
+    const dt = Math.min(0.05, interval / 1000);
     last = now;
     resize();
     if (reduced) step();
@@ -373,11 +381,26 @@ async function build(canvas: HTMLCanvasElement, root: HTMLElement, chapters: HTM
       ready = true;
       onReady();
     }
+    if (tooSlow(interval)) {
+      gaveUp = true;
+      onSlow();
+      return;
+    }
     schedule();
   }
 
+  let measured = 0;
+  let slow = 0;
+  let gaveUp = false;
+  function tooSlow(interval: number) {
+    if (measured >= 36) return false;
+    measured++;
+    if (measured > 6 && interval > 50) slow++;
+    return measured === 36 && slow > 15;
+  }
+
   function schedule() {
-    if (!frame && onScreen && document.visibilityState === "visible") frame = requestAnimationFrame(tick);
+    if (!frame && !gaveUp && onScreen && document.visibilityState === "visible") frame = requestAnimationFrame(tick);
   }
 
   const observer = new IntersectionObserver(([entry]) => {
