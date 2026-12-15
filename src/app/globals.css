@@ -24,6 +24,8 @@
   --measure: 66ch;
   --gutter: clamp(1.25rem, 4vw, 4rem);
   --status-height: 1.75rem;
+  --glass: rgb(20 27 35 / 0.72);
+  --glass-edge: rgb(255 255 255 / 0.05);
 
   color-scheme: dark;
 }
@@ -41,6 +43,18 @@ html {
   font-size: 100%;
   -webkit-text-size-adjust: 100%;
   scroll-padding-bottom: var(--status-height);
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(70% 55% at 58% 30%, rgb(33 52 70 / 0.55), transparent 70%),
+    radial-gradient(60% 40% at 50% 100%, rgb(20 46 32 / 0.25), transparent 70%),
+    radial-gradient(130% 100% at 50% 40%, transparent 55%, rgb(4 6 9 / 0.6));
+  pointer-events: none;
 }
 
 body {

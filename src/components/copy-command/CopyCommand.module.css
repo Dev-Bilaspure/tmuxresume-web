@@ -7,7 +7,7 @@
   padding: 0.55rem 0.55rem 0.55rem 1rem;
   border: 1px solid var(--panel-edge);
   border-radius: 6px;
-  background: var(--panel);
+  background: var(--glass);
   font-size: var(--step--1);
 }
 

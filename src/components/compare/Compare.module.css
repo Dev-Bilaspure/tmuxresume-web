@@ -2,7 +2,6 @@
   display: grid;
   gap: 2.5rem;
   padding: clamp(4rem, 10vh, 7rem) var(--gutter);
-  background: #0d131a;
 }
 
 .intro {

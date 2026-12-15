@@ -19,15 +19,25 @@
 }
 
 .brand {
+  display: flex;
   flex: none;
+  align-items: center;
+  gap: 0.6rem;
   color: var(--text);
-  white-space: nowrap;
-  font: 500 0.95rem / 1 var(--font-mono);
+  font: 650 1rem / 1 var(--font-sans);
+  font-stretch: 108%;
   text-decoration: none;
+  white-space: nowrap;
 }
 
-.mark {
-  color: var(--saved);
+.brand img {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+
+.brand span {
+  color: var(--text-dim);
+  font-weight: 400;
 }
 
 .actions {
@@ -53,7 +63,7 @@
   padding: 0.4rem 0.5rem 0.4rem 0.8rem;
   border: 1px solid var(--panel-edge);
   border-radius: 6px;
-  background: var(--panel);
+  background: var(--glass);
   color: var(--text-dim);
   font: 400 0.875rem / 1 var(--font-sans);
   cursor: pointer;
@@ -116,9 +126,9 @@
   text-decoration: none;
 }
 
-.searchResults a:hover,
-.searchResults a:focus-visible {
+.searchResults [aria-selected="true"] a {
   background: var(--raised);
+  box-shadow: inset 2px 0 0 var(--saved);
 }
 
 .searchResults strong {

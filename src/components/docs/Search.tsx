@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import styles from "./Docs.module.css";
 
 type Result = { url: string; title: string; excerpt: string };
@@ -20,9 +21,13 @@ export function Search() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Result[]>([]);
   const [failed, setFailed] = useState(false);
+  const [active, setActive] = useState(0);
+  const list = useRef<HTMLUListElement>(null);
+  const router = useRouter();
+  const id = useId();
 
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
       if ((e.key === "k" && (e.metaKey || e.ctrlKey)) || (e.key === "/" && !isTyping(e.target))) {
         e.preventDefault();
         open();
@@ -39,7 +44,9 @@ export function Search() {
       .then((index) => index.search(query))
       .then((found) => Promise.all(found.results.slice(0, 8).map((r) => r.data())))
       .then((items) => {
-        if (current) setResults(items.map((d) => ({ url: d.url.replace(/\.html$/, ""), title: d.meta.title, excerpt: d.excerpt })));
+        if (!current) return;
+        setResults(items.map((d) => ({ url: d.url.replace(/\.html$/, "").replace(/(.)\/$/, "$1"), title: d.meta.title, excerpt: d.excerpt })));
+        setActive(0);
       })
       .catch(() => current && setFailed(true));
     return () => {
@@ -54,6 +61,24 @@ export function Search() {
 
   const shown = query.trim() ? results : [];
 
+  useEffect(() => {
+    list.current?.children[active]?.scrollIntoView({ block: "nearest" });
+  }, [active]);
+
+  function go(result: Result | undefined) {
+    if (!result) return;
+    dialog.current?.close();
+    router.push(result.url);
+  }
+
+  function onInputKey(e: KeyboardEvent<HTMLInputElement>) {
+    if (!shown.length) return;
+    const step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    setActive((current) => (current + step + shown.length) % shown.length);
+  }
+
   return (
     <>
       <button type="button" className={styles.searchButton} onClick={open}>
@@ -66,10 +91,9 @@ export function Search() {
         onClick={(e) => e.target === dialog.current && dialog.current.close()}
       >
         <form
-          method="dialog"
           onSubmit={(e) => {
-            if (!shown[0]) return e.preventDefault();
-            window.location.href = shown[0].url;
+            e.preventDefault();
+            go(shown[active]);
           }}
         >
           <input
@@ -78,7 +102,12 @@ export function Search() {
             placeholder="Search the docs"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={onInputKey}
+            role="combobox"
             aria-label="Search the docs"
+            aria-expanded={shown.length > 0}
+            aria-controls={`${id}-results`}
+            aria-activedescendant={shown.length ? `${id}-${active}` : undefined}
           />
         </form>
         {failed ? (
@@ -86,10 +115,18 @@ export function Search() {
         ) : query.trim() && shown.length === 0 ? (
           <p className={styles.searchEmpty}>Nothing matches “{query}”.</p>
         ) : (
-          <ul className={styles.searchResults}>
-            {shown.map((r) => (
-              <li key={r.url}>
-                <a href={r.url}>
+          <ul ref={list} id={`${id}-results`} role="listbox" className={styles.searchResults}>
+            {shown.map((r, i) => (
+              <li key={r.url} id={`${id}-${i}`} role="option" aria-selected={i === active}>
+                <a
+                  href={r.url}
+                  tabIndex={-1}
+                  onMouseMove={() => setActive(i)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    go(r);
+                  }}
+                >
                   <strong>{r.title}</strong>
                   <span dangerouslySetInnerHTML={{ __html: r.excerpt }} />
                 </a>
