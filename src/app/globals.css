@@ -1,7 +1,8 @@
 :root {
-  --night: #0d1218;
+  --night: #0a0e13;
   --panel: #141b23;
-  --panel-edge: #232d38;
+  --raised: #18212b;
+  --panel-edge: #2b3744;
   --saved: #3fb950;
   --pending: #e3a33b;
   --off: #56606b;
@@ -9,8 +10,6 @@
   --text-dim: #8b98a5;
   --syntax-blue: #79c0ff;
   --syntax-violet: #d2a8ff;
-  --status: #9bb252;
-  --status-ink: #0d1218;
 
   --font-sans: var(--font-mona), system-ui, sans-serif;
   --font-mono: var(--font-neon), ui-monospace, monospace;

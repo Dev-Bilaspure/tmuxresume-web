@@ -1,5 +1,5 @@
 export const palette = {
-  night: "#0d1218",
+  night: "#0a0e13",
   panel: "#141b23",
   edge: "#2b3744",
   saved: "#3fb950",
@@ -9,8 +9,7 @@ export const palette = {
   blue: "#79c0ff",
   violet: "#d2a8ff",
   error: "#f85149",
-  status: "#9bb252",
-  ink: "#0d1218",
+  raised: "#18212b",
 } as const;
 
 export type Tone = keyof typeof palette;

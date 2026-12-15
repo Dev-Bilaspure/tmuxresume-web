@@ -7,14 +7,17 @@
   gap: 1ch;
   height: var(--status-height);
   padding: 0 0.75ch;
-  background: var(--status);
-  color: var(--status-ink);
+  border-top: 1px solid var(--panel-edge);
+  background: rgb(20 27 35 / 0.88);
+  backdrop-filter: blur(10px);
+  color: var(--text-dim);
   font: 400 0.8125rem / 1 var(--font-mono);
   white-space: nowrap;
 }
 
 .session {
   flex: none;
+  color: var(--saved);
 }
 
 .windows {
@@ -37,10 +40,11 @@
 
 .windows a:hover,
 .github:hover {
-  background: rgb(13 18 24 / 0.12);
+  color: var(--text);
 }
 
 .windows a[aria-current] {
+  color: var(--text);
   font-weight: 700;
 }
 
@@ -55,7 +59,6 @@
 }
 
 .bar :focus-visible {
-  outline-color: var(--status-ink);
   outline-offset: -2px;
 }
 
