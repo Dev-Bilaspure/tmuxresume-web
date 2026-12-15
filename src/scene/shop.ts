@@ -186,6 +186,13 @@ export const history: { label: string; session: Session }[] = [
   { label: "yesterday", session: session([statusPane([["1:code*", "text"]]), claudePane(yesterday)]) },
 ];
 
+export const nameTag: Session = {
+  cols: 18,
+  rows: 1,
+  cell: { w: 1, h: 2.1 },
+  panes: [{ x: 0, y: 0, cols: 18, rows: 1, z: 0, rank: 0, lines: [[["tmux session ", "dim"], ["shop", "saved"]]] }],
+};
+
 export const label = (text: string): Session => ({
   cols: text.length,
   rows: 1,
@@ -199,7 +206,7 @@ export const command: Session = {
   cols: 24,
   rows: 1,
   cell: shop.cell,
-  panes: [{ x: 0, y: 0, cols: 24, rows: 1, z: 0, rank: 0, lines: [{ text: [["$ ", "saved"], "tmuxresume resume shop"], at: 0, step: 1 }] }],
+  panes: [{ x: 0, y: 0, cols: 24, rows: 1, z: 0, rank: 0, lines: [{ text: [["$ ", "saved"], "tmuxresume resume ", ["shop", "saved"]], at: 0, step: 1 }] }],
 };
 
 export const commandLength = 24;

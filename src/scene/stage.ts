@@ -27,7 +27,7 @@ import { createBackdrop, createDust } from "./atmosphere";
 import { createGlyphs } from "./glyphs";
 import { palette, rgb } from "./palette";
 import { constellation } from "./sessions";
-import { command, commandLength, history, label, shop } from "./shop";
+import { command, commandLength, history, label, nameTag, shop } from "./shop";
 import { createSlab, paintSlab } from "./slabs";
 import { glyphsOf, paneCenter, ranks } from "./text";
 import {
@@ -124,7 +124,7 @@ async function build(canvas: HTMLCanvasElement, root: HTMLElement, chapters: HTM
   const sessionGlyphs = glyphsOf(shop);
   const commandGlyphs = glyphsOf(command);
   const labels = [...history.map((h) => label(h.label)), label("now")];
-  const others = [...constellation.map((c) => c.session), ...history.map((h) => h.session), ...labels];
+  const others = [...constellation.map((c) => c.session), ...history.map((h) => h.session), ...labels, nameTag];
   const atlas = atlasLayout(
     [...sessionGlyphs, ...commandGlyphs, ...others.flatMap(glyphsOf)].map((g) => g.char),
     atlasCell,
@@ -135,6 +135,15 @@ async function build(canvas: HTMLCanvasElement, root: HTMLElement, chapters: HTM
   texture.anisotropy = renderer.capabilities.getMaxAnisotropy();
 
   const glyphs = createGlyphs(sessionGlyphs, atlas, texture, shop.cell);
+  const name = createGlyphs(glyphsOf(nameTag), atlas, texture, shop.cell);
+  const nameScale = 1.8;
+  name.scale.setScalar(nameScale);
+  name.position.set(
+    (-shop.cols / 2) * shop.cell.w + (nameTag.cols / 2) * nameScale,
+    (shop.rows * shop.cell.h) / 2 + 6,
+    2,
+  );
+  world.add(name);
   const glyphReflection = mirrored(glyphs);
   world.add(glyphs);
   reflection.add(glyphReflection);
@@ -227,6 +236,7 @@ async function build(canvas: HTMLCanvasElement, root: HTMLElement, chapters: HTM
     u.uTime.value = reduced ? 0 : elapsed;
     u.uClock.value = s.rebuild > 0 ? 1e6 : elapsed;
     syncUniforms(glyphs.material, glyphReflection.material);
+    syncUniforms(glyphs.material, name.material);
 
     const t = typed.material.uniforms;
     t.uOpacity.value = s.command;
@@ -297,6 +307,7 @@ async function build(canvas: HTMLCanvasElement, root: HTMLElement, chapters: HTM
       glyphs.material.uniforms.uOpacity.value = 1;
       glyphReflection.material.uniforms.uOpacity.value = 1;
     }
+    name.material.uniforms.uOpacity.value = 1 - reveal;
     now.material.uniforms.uOpacity.value = reveal * nearFade(0);
     now.visible = now.material.uniforms.uOpacity.value > 0.003;
     for (const { view, tag, z } of layers) {
