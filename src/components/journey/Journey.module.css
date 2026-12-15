@@ -46,10 +46,20 @@
   justify-items: center;
   gap: 1rem;
   text-align: center;
+  isolation: isolate;
+}
+
+.caption::before {
+  content: "";
+  position: absolute;
+  inset: -4rem -6rem;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgb(10 14 19 / 0.88), rgb(10 14 19 / 0.7) 55%, rgb(10 14 19 / 0));
+  pointer-events: none;
 }
 
 .low {
-  top: calc(var(--at) * var(--travel) + 70svh);
+  top: calc(var(--at) * var(--travel) + 72svh);
 }
 
 .line {
@@ -63,7 +73,9 @@
 
 .detail {
   max-width: 44ch;
-  color: var(--text-dim);
+  color: #c5d0da;
+  font-weight: 450;
+  line-height: 1.55;
   text-wrap: pretty;
   text-shadow: 0 0 16px var(--night), 0 0 32px var(--night);
 }
