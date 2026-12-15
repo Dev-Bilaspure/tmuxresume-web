@@ -71,7 +71,7 @@ function keyframes(aspect: number, intro: number): [number, Pose][] {
   );
   const settled = away({ position: [34, 12, 232], target: [0, -6, -6] });
 
-  const front = (z: number): Pose => away({ position: [0, -2, z + viewDistance], target: [0, -8, z] });
+  const front = (z: number): Pose => away({ position: [0, -6, z + viewDistance], target: [0, -24, z] });
 
   return [
     [0, lerpPose(closeUp, establishing, smooth(intro))],
@@ -82,8 +82,8 @@ function keyframes(aspect: number, intro: number): [number, Pose][] {
     [0.64, { position: [commandPoint[0], 2, commandPoint[2] + commandDistance(aspect) + 10], target: commandPoint }],
     [0.9, away({ position: [16, 4, 262], target: [0, -18, -6] })],
     [1, away({ position: [8, 2, 256], target: [0, -18, -6] })],
-    [1.3, away({ position: [40, 150, 600], target: [0, 10, -210] })],
-    [1.72, away({ position: [-320, 90, 500], target: [0, 10, -240] })],
+    [1.3, away({ position: [40, 110, 600], target: [0, -60, -210] })],
+    [1.72, away({ position: [-320, 60, 500], target: [0, -60, -240] })],
     [2, away({ position: [-300, 40, 280], target: [0, 0, -180] })],
     [2.15, away({ position: [340, 90, 300], target: [0, -10, -220] })],
     [2.32, front(0)],

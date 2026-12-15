@@ -22,6 +22,7 @@ import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { ShaderPass } from "three/addons/postprocessing/ShaderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { CopyShader } from "three/addons/shaders/CopyShader.js";
+import { journeyProgress } from "@/lib/journey";
 import { atlasLayout, drawAtlas } from "./atlas";
 import { createBackdrop, createDust } from "./atmosphere";
 import { createGlyphs } from "./glyphs";
@@ -65,13 +66,6 @@ export function mountStage(
     stopped = true;
     stop();
   };
-}
-
-function journeyProgress(chapters: HTMLElement[]): number {
-  return chapters.reduce((sum, chapter) => {
-    const { top, height } = chapter.getBoundingClientRect();
-    return sum + clamp01(-top / Math.max(1, height));
-  }, 0);
 }
 
 const mixRgb = (a: [number, number, number], b: [number, number, number], t: number) =>
