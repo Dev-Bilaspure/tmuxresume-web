@@ -126,10 +126,9 @@
   text-decoration: none;
 }
 
-.searchResults a:hover,
-.searchResults a:focus-visible {
-  box-shadow: inset 2px 0 0 var(--saved);
+.searchResults [aria-selected="true"] a {
   background: var(--raised);
+  box-shadow: inset 2px 0 0 var(--saved);
 }
 
 .searchResults strong {
