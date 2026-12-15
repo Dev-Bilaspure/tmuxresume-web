@@ -3,6 +3,7 @@ export const sections = [
   { id: "sessions", window: "sessions" },
   { id: "rewind", window: "rewind" },
   { id: "install", window: "install" },
+  { id: "compare", window: "compare" },
 ] as const;
 
 export type SectionId = (typeof sections)[number]["id"];

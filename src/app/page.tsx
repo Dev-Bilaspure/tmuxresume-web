@@ -1,3 +1,5 @@
+import { Compare } from "@/components/compare/Compare";
+import { Footer } from "@/components/footer/Footer";
 import { Hero } from "@/components/hero/Hero";
 import { Install } from "@/components/install/Install";
 import { Journey } from "@/components/journey/Journey";
@@ -13,7 +15,9 @@ export default async function Home() {
           <Hero stars={stars} />
         </Journey>
         <Install />
+        <Compare />
       </main>
+      <Footer />
       <StatusBar stars={stars} />
     </>
   );

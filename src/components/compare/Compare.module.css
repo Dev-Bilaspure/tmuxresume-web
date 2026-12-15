@@ -1,0 +1,66 @@
+.compare {
+  display: grid;
+  gap: 2.5rem;
+  padding: clamp(4rem, 10vh, 7rem) var(--gutter);
+  background: #0d131a;
+}
+
+.intro {
+  display: grid;
+  gap: 1rem;
+  max-width: 40rem;
+}
+
+.intro h2 {
+  font-size: var(--step-2);
+  font-stretch: 112%;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+}
+
+.intro p,
+.move {
+  max-width: var(--measure);
+  color: var(--text-dim);
+}
+
+.scroll {
+  overflow-x: auto;
+}
+
+.scroll table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+}
+
+.scroll th,
+.scroll td {
+  padding: 0.9rem 1rem 0.9rem 0;
+  border-bottom: 1px solid var(--panel-edge);
+  text-align: left;
+  vertical-align: top;
+}
+
+.scroll thead th {
+  color: var(--text-dim);
+  font-weight: 600;
+}
+
+.scroll tbody th {
+  width: 26%;
+  font-weight: 600;
+}
+
+.scroll tbody td {
+  color: var(--text-dim);
+}
+
+.scroll td.ours {
+  color: var(--text);
+}
+
+.move code {
+  color: var(--text);
+}
