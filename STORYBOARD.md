@@ -27,16 +27,17 @@ docs, so the visuals read without labels.
 
 | Name | Hex | Means |
 | --- | --- | --- |
-| Night | `#0D1218` | the space everything floats in: deep blue, never flat black |
-| Panel | `#141B23` | glass panes, raised surfaces, docs code blocks |
+| Night | `#0A0E13` | the space everything floats in: deep blue, never flat black |
+| Panel | `#141B23` | glass panes and docs code blocks |
+| Raised | `#18212B` | status bars and raised surfaces |
 | Saved | `#3FB950` | recorded, safe, restored (the logo's green) |
 | Pending | `#E3A33B` | a removal waiting out its 15-second grace |
 | Powered off | `#56606B` | gone, dark, not running |
 | Text | `#E6EDF3` / `#8B98A5` | primary and secondary text |
 
 Terminal content uses a small syntax palette (blue `#79C0FF`, violet
-`#D2A8FF`, green, amber) so it reads as real terminal output. The tmux status
-bar is tmux's own green on black.
+`#D2A8FF`, green, red) so it reads as real terminal output. Status bars are
+tmux-dark: raised night with the session name in green.
 
 ### Type
 
@@ -58,195 +59,76 @@ the code.
 
 ## 2. The journey (`/`)
 
-One 3D world and one camera for the whole page. Scrolling moves the camera
-along a choreographed path; each stop explains one thing. Text sits in plain
-HTML above the 3D, so it's instant, readable and searchable.
+The landing page is for the "wow": an engineer should *feel* that their work
+comes back, not read how. Mechanics (the 2-second check, the 15-second grace,
+retention tiers in detail) belong in the docs.
 
-The session that appears throughout is **shop**: a Claude Code conversation
-about a failing checkout (left pane), the editor on `src/cart.js` (top right),
-the dev server log with a red `500` on `POST /checkout` (bottom right), and the
-status bar `[shop] 1:code* 2:tests 3:db`. Every character is a real glyph on a
-monospace grid, like a real terminal, rendered in WebGL.
+One 3D world, one pinned canvas, one camera. Scrolling flies the camera
+through three chapters; captions are plain HTML over the scene, so they're
+instant, readable and searchable. Every character in the scene is a real
+glyph on a monospace grid.
 
-A tmux status bar fixed at the bottom of the screen is the navigation:
-`[tmuxresume] 1:reboot 2:by-hand 3:watcher 4:history 5:agents 6:lab 7:install`,
-the current window highlighted as you travel.
+The scene lives in a room: a deep night backdrop with a soft light that dies
+when the power is cut, dust drifting in the depth for parallax, a glossy floor
+that reflects the session, and a restrained glow on lit text.
 
-Scroll positions below are in viewport heights (vh) and are a starting point
-for tuning.
+The navigation is a tmux status bar fixed at the bottom:
+`[tmuxresume] 1:reboot 2:sessions 3:rewind 4:install`.
 
-### Stop 1: arrival (0 vh)
+### Chapter 1: reboot
 
-**HTML, painted instantly:**
+The session **shop** (Claude Code on a failing checkout, the editor on
+`src/cart.js`, the dev server with a red `500`) floats as panes of glass at
+different depths, the other windows stacked behind.
 
-> **Your tmux sessions survive the reboot.**
->
-> tmuxresume saves every session within seconds and brings it back after a
-> restart: windows, panes, directories, and the Claude Code, Codex and
-> OpenCode conversations running in them.
->
-> `brew install Dev-Bilaspure/tap/tmuxresume`  [Copy command]  [Star on GitHub]
+1. **Arrival.** The camera pulls back from a close-up of the Claude pane to
+   reveal the whole session to the right of the headline. It's alive: Claude
+   finishes its reply, a request lands in the log, the cursor blinks, the
+   session leans toward the pointer.
+2. **The headline fades** while the camera holds, then the session glides to
+   the centre.
+3. **Power cut.** The lights flicker and die, the room goes dark, and every
+   character tumbles off its pane into a slowly swirling cloud. *Then you
+   restart.*
+4. **One command.** `tmuxresume resume shop` types itself in the dark; a ring
+   of light pulses out.
+5. **Rebuild.** The characters fly home on curved paths, status bar first,
+   glass re-forming beneath them, and a sweep of light crosses the panes as
+   the power returns. `npm run dev` waits at the prompt. *Exactly as you left
+   it.*
 
-**3D, fading in once loaded:** the camera starts close on the glowing Claude
-pane, as if it were your own screen, then slowly pulls back over three seconds
-to reveal the whole session floating in the dark: each pane a slab of glass
-with real depth between them, the other windows stacked behind like an
-exploded view, light spilling from the text onto the slabs. It is alive: the
-cursor blinks, Claude streams a line, a log line arrives. On desktop the
-session leans gently toward the pointer.
+### Chapter 2: sessions
 
-### Stop 2: the power cut (0 → 150 vh)
+The camera pulls far back and up: shop is one of several sessions floating in
+the dark (api with Codex, notes with OpenCode, infra, ml, dotfiles), lighting
+up one by one. Every two seconds a ring of green light ripples out across the
+floor and each session's glass flashes as it passes: the watcher saving.
 
-Scrolling cuts the power. The status bar clock stops, the light drains out of
-the text, and every character lifts off its slab. They become a cloud swirling
-around the camera: near ones rushing past, far ones drifting, real parallax.
-The camera drifts forward through the debris. The glass slabs fade to dark
-outlines, then to nothing.
+Captions: *Every session.* / *Every agent.* / *Saved every two seconds.*
 
-Caption, small: *Then you restart.*
+### Chapter 3: rewind
 
-### Stop 3: one command (150 → 220 vh)
+The camera swings to the side: behind shop stand its past states as glass
+layers receding into the dark, labelled *now*, *10 minutes ago*, *1 hour ago*,
+*this morning*, *yesterday*. Scrolling flies the camera back through them, each
+layer fading as you pass through it.
 
-Darkness, with the cloud settled into a faint haze far away. A single command
-line hangs in space in front of the camera and types itself as you scroll:
-`tmuxresume resume shop`. Enter: a pulse of light runs out from it into the
-haze.
+Captions: *Rewind.* / *Back to this morning, or yesterday.*
 
-### Stop 4: the rebuild (220 → 320 vh)
+### Then: install
 
-The characters swarm back along curved paths and land in their exact cells:
-the status bar first, then each pane, slabs re-forming beneath them as they
-fill. Light returns. In the Claude pane, `claude --resume 4f2a91c7` appears,
-then the conversation scrolls back in. The editor reopens on the same file.
-The dev server pane shows its previous output, with `npm run dev` typed at the
-prompt and the cursor waiting, because tmuxresume never runs commands behind
-your back.
-
-Caption: *Exactly as you left it.*
-
-Accuracy: Claude is resumed by its conversation id; the editor is restarted
-because editors are on the list of programs safe to start again; the dev
-server is typed, not run.
-
-### Stop 5: by hand (320 → 400 vh)
-
-The session turns slowly, dimmed, while an HTML panel compares the two ways to
-recover from a reboot.
-
-Left, "Rebuilding by hand", ticking itself off as you scroll:
-
-1. Start tmux and recreate the shop session
-2. Recreate the code, tests and db windows
-3. Split the panes the way they were
-4. `cd` into the right folder in every pane
-5. Reopen `src/cart.js` in the editor
-6. Find the Claude conversation you were in
-7. `claude --resume` it
-8. Restart the dev server
-9. Remember what you were in the middle of
-
-Right, "With tmuxresume": `tmuxresume resume shop`.
-
-### Stop 6: the watcher (400 → 560 vh)
-
-The camera swings round to the side of the session. Beneath it, a rail of
-light runs away into the distance: time. The scroll drives the clock through
-40 seconds of the session's life.
-
-- A pulse runs along the rail every **2 seconds**: the watcher checking the
-  panes.
-- At 0.7 s the session gains a pane. At the next pulse (2 s) a translucent copy
-  of the whole session is printed onto the rail: a snapshot, glowing
-  **Saved** green. Additions are saved at the next check.
-- At 12 s a pane is closed on purpose. It lifts off and hovers as an **amber
-  ghost** with a ring counting down 15 seconds. At 27 s the ring closes, the
-  ghost fades and a new copy is printed: the close is recorded.
-- At 30 s the shutdown begins. Panes peel away at 30.4 s, 30.9 s, 31.3 s and
-  31.8 s, each becoming an amber ghost with its own countdown.
-- At 33 s a wall of darkness sweeps along the rail: the power goes off. Every
-  ghost vanishes with its countdown unfinished. Nothing of the teardown was
-  printed.
-- The last copy on the rail, the session minus only the pane closed on
-  purpose, keeps glowing: the last good state.
-
-HTML caption, updating at each event, then settling on: *Shutting down closes
-programs one by one. tmuxresume saves anything you add at the next check, but
-holds back a removal until it has lasted 15 seconds. A shutdown never gets
-that far, so the last good state survives.*
-
-### Stop 7: history (560 → 680 vh)
-
-The camera turns to look back along the rail. Every saved snapshot stands
-behind the session as a layer of glass receding into depth:
-
-- the last **20** snapshots close together;
-- the last snapshot of each **hour** for a day, spaced further apart;
-- the last snapshot of each **day** for a week, far in the distance.
-
-Scrolling flies the camera back through the layers, and the session morphs
-into how it looked at each moment: this morning two windows, at lunch three
-panes, now four. An HTML line shows the command for the layer you're passing:
-`tmuxresume resume shop --snapshot 20261213T094758.562Z --as shop-morning`.
-
-Caption: *Older snapshots are kept too, so a busy afternoon doesn't push out
-yesterday's layout.*
-
-### Stop 8: agents (680 → 760 vh)
-
-The camera returns to the front. The Claude Code, Codex and OpenCode panes fan
-out, each tied by a thread of light to a small capsule holding its
-conversation, labelled with the id. The threads pull taut and the
-conversations flow back into the panes.
-
-| Agent | Restored with | Found by |
-| --- | --- | --- |
-| Claude Code | `claude --resume <id>` | the session file Claude keeps for each running instance |
-| Codex | `codex resume <id>` | the pane title matched against Codex's list of threads |
-| OpenCode | `opencode --session <id>` | the pane title looked up in OpenCode's database |
-
-Caption: *When tmuxresume can't tell which conversation a pane had, it opens
-the agent's own picker rather than guessing. Flags like `--model` come back
-too.*
-
-### Stop 9: the lab (760 → 860 vh)
-
-The 3D world dims and holds still behind a hands-on simulation in plain HTML,
-labelled permanently: *Simulation: this runs in your browser, not the real
-tmuxresume.*
-
-1. **Close pane**, then **Open picker** (`prefix + R`) and bring it back from
-   "Closed recently".
-2. **Reboot**, then **Run tmuxresume resume shop**: the Claude pane comes back
-   on its conversation.
-3. The dev server: `npm run dev` waiting at the prompt.
-
-Works with keyboard and touch.
-
-### Stop 10: every session (860 → 960 vh)
-
-The camera pulls far back. The shop session is one of several floating
-together in the dark (shop, web, notes, api), each glowing Saved green.
-
-Then the HTML closing section:
-
-- Install tabs: Homebrew, TPM, packages, `go install`, each with a copy button
-  and the one follow-up step, `tmuxresume init`.
-- "Compared with tmux-resurrect and tmux-continuum": the honest table,
-  including what they do well.
-- Links: GitHub (with the star count, fetched at build time), docs, guides.
+Install commands, the comparison with tmux-resurrect, and links, on a plain
+section that covers the scene.
 
 ### Phones, reduced motion and no WebGL
 
-- **Phones:** the same journey with a narrower session (80 columns), fewer
-  particles, gentler camera moves and a lighter glow. The lab is full-width.
-- **Reduce motion:** no camera flights or particle clouds. Each stop shows its
-  key frame, with crossfades between them; captions and diagrams carry the
-  same information.
+- **Phones:** the same flight with the camera further back, fewer dust
+  particles, lighter glow, and a veil behind the headline.
+- **Reduce motion:** no flights, cloud or flicker; each chapter shows its key
+  frame with crossfades.
 - **No WebGL:** still images of the key frames.
-- The 3D canvas is hidden from screen readers; everything it shows is also in
-  the HTML.
-
----
+- The canvas is hidden from screen readers; every point it makes is in the
+  captions.
 
 ## 3. The docs (`/docs`)
 
@@ -333,13 +215,12 @@ check.
 
 ## 7. Build order
 
-1. Project setup, design tokens, fonts, the status bar, and the static hero
-   (fast first paint, all real text).
-2. **Prototype: the session renderer, the power cut and the rebuild** (stops
-   1 to 4). Reviewed before going further.
-3. Stops 5 to 10.
-4. Performance, accessibility and reduced-motion pass; Lighthouse in CI.
-5. Deploy to tmuxresume.vercel.app.
-6. The docs, with the generated reference pages; then the README slims down
-   in the Go repo.
-7. The guides, one at a time.
+1. ~~Project setup, tokens, fonts, status bar, static hero.~~
+2. ~~The reboot chapter.~~
+3. ~~The sessions and rewind chapters, atmosphere and glow.~~
+4. The install section's finish: comparison, links, a closing moment.
+5. Phones, reduced motion, no WebGL; Lighthouse in CI.
+6. Deploy to tmuxresume.vercel.app.
+7. The docs, once the landing page is solid; then the README slims down in
+   the Go repo.
+8. The guides, one at a time.
