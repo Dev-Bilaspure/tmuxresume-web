@@ -58,3 +58,9 @@
     background: linear-gradient(rgb(13 18 24 / 0.86) 70%, rgb(13 18 24 / 0));
   }
 }
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+}

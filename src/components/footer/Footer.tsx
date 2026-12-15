@@ -3,6 +3,7 @@ import { repoUrl } from "@/lib/github";
 import styles from "./Footer.module.css";
 
 const links = [
+  { label: "Docs", href: "/docs" },
   { label: "GitHub", href: repoUrl },
   { label: "Releases", href: `${repoUrl}/releases` },
   { label: "Report a bug", href: `${repoUrl}/issues/new/choose` },

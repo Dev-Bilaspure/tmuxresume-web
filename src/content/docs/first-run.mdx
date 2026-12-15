@@ -1,0 +1,228 @@
+---
+title: First run
+description: What tmuxresume init does, step by step and in order, from the line it adds to your tmux config to the questions it asks and how recording starts.
+---
+
+Run `init` once after you [install](/docs/install) tmuxresume:
+
+```sh
+tmuxresume init
+```
+
+It sets things up in a fixed order and asks before each change. Every yes/no
+question defaults to no, so pressing Enter skips it. A first run on a machine with tmux
+already open looks like this:
+
+```console
+$ tmuxresume init
+Add this line to ~/.tmux.conf?
+It starts the watcher that records your sessions whenever tmux starts,
+and does nothing on a machine without tmuxresume.
+
+  run-shell -b 'command -v tmuxresume >/dev/null && tmuxresume watch'
+
+[y/N] y
+✓ Updated ~/.tmux.conf.
+
+Bring your saved sessions back on their own whenever tmux starts?
+This also starts the Claude Code, Codex and OpenCode sessions they had open. [y/N] n
+
+Also bring back what your panes showed, such as the last test run?
+It is kept on disk, readable only by you, and may include secrets that were printed. [y/N] n
+
+Every setting is listed in ~/.config/tmuxresume/config.toml.
+✓ Recording the running tmux server. See saved sessions with `tmuxresume ls`.
+Inside tmux, prefix + R opens them.
+```
+
+The sections below follow the same order.
+
+## 1. The tmux config line
+
+`init` looks for your tmux config in `~/.tmux.conf`, then
+`$XDG_CONFIG_HOME/tmux/tmux.conf`, then `~/.config/tmux/tmux.conf`, and uses the
+first one that exists. If there is none, it uses `~/.tmux.conf`, which it
+creates if you agree to add the line.
+
+It asks before adding this line, which starts the watcher that records your
+sessions whenever tmux starts:
+
+```tmux
+run-shell -b 'command -v tmuxresume >/dev/null && tmuxresume watch'
+```
+
+The line has no machine-specific paths, so it's safe in a dotfiles repo shared
+between machines; where tmuxresume isn't installed it does nothing. `init` adds
+it under a `# tmuxresume` comment at the end of the file, or just above the line
+that runs the [tmux plugin manager](https://github.com/tmux-plugins/tpm), which
+has to stay last. If your config is a symlink, as in a dotfiles repo, it stays a
+symlink.
+
+What you see depends on what's already there:
+
+- **No tmuxresume line yet.** You're asked `Add this line to ~/.tmux.conf?`, as
+  above.
+- **A line from an older tmuxresume.** You're asked
+  `Update the tmuxresume line in ~/.tmux.conf?`, with the old and new lines
+  shown one above the other.
+- **The line is already there.** `init` says `~/.tmux.conf already starts the
+  watcher.` and moves on.
+- **The config loads the tmuxresume plugin.** `init` says
+  `~/.tmux.conf loads the tmuxresume plugin, which starts the watcher.` and
+  leaves the file alone.
+
+If you answer no, `init` says
+`Left tmux.conf alone. Recording stops when tmux exits until the line is added.`
+It still records the tmux server that's running now, but nothing starts the
+watcher the next time tmux starts.
+
+## 2. Whether tmux can find tmuxresume
+
+The line looks `tmuxresume` up on your `PATH`. If it isn't there, `init` warns:
+
+```console
+warning: tmuxresume is not on your PATH, so tmux won't be able to start it. Put it in a directory on your PATH.
+```
+
+This usually happens after `go install`, when `~/go/bin` isn't on your `PATH`.
+See [tmux can't find tmuxresume](/docs/troubleshooting#tmux-cant-find-tmuxresume).
+
+## 3. Sessions from tmux-resurrect
+
+If [tmux-resurrect](/docs/tmux-resurrect) has a save with sessions tmuxresume
+doesn't have yet, `init` offers to import them, naming each one and when the
+save was made:
+
+```console
+Import the 2 new sessions tmux-resurrect saved?
+dev, ops, from its save on Dec 14 at 18:22:05 (16h ago). [y/N]
+```
+
+Without a tmux-resurrect save, you won't see this question. Sessions
+tmuxresume has already saved are never replaced. If you say no, you can import
+later with `tmuxresume import`.
+
+## 4. Restore on start
+
+```console
+Bring your saved sessions back on their own whenever tmux starts?
+This also starts the Claude Code, Codex and OpenCode sessions they had open. [y/N]
+```
+
+Answer yes and every saved session is rebuilt in the background each time tmux
+starts. `init` sets `on_start = true` under `[restore]` in your config and says
+so. It's off by default because it starts every coding agent you had open before
+you've asked for anything. [After a reboot](/docs/after-a-reboot) describes
+exactly what it does.
+
+If tmux-continuum is set to restore sessions too (`@continuum-restore` is on),
+the question says so, and turning restore on start on is followed by:
+
+```console
+! Turn off tmux-continuum's @continuum-restore, or both will rebuild your sessions when tmux starts.
+```
+
+`init` asks only while restore on start is off.
+
+## 5. Pane output
+
+```console
+Also bring back what your panes showed, such as the last test run?
+It is kept on disk, readable only by you, and may include secrets that were printed. [y/N]
+```
+
+Answer yes and each shell and command pane comes back showing its last 2000
+lines of output above a fresh prompt. `init` sets `scrollback = 2000` under
+`[restore]`. [Pane output](/docs/pane-output) covers what's saved and how to
+change the number of lines.
+
+`init` asks only while pane output is off.
+
+## 6. The picker key
+
+This step runs only when a tmux server is running. Inside tmux,
+<kbd>prefix</kbd> + <kbd>R</kbd> opens the [picker](/docs/picker). If your tmux
+config already binds <kbd>R</kbd> to something else, `init` shows what it's
+bound to and offers a free key from <kbd>B</kbd>, <kbd>G</kbd>, <kbd>V</kbd>,
+<kbd>Z</kbd> and <kbd>O</kbd>:
+
+```console
+! prefix + R is already bound in tmux (source-file ~/.tmux.conf).
+Which key should open the session picker? [B]
+```
+
+Press Enter to take the suggestion, or type another key. Your choice is saved as
+`key` under `[picker]`, and `init` confirms it with
+`The picker opens with prefix + B.` A key that's also taken is refused, and the
+picker is left without a key until you set one under `[picker]`.
+
+If your tmux is older than 3.2, which has no popups, `init` says so instead:
+open the picker by running `tmuxresume` in a terminal.
+
+## 7. The config file
+
+If you don't have a config file yet, `init` writes
+`~/.config/tmuxresume/config.toml` (or under `$XDG_CONFIG_HOME`), with every
+setting commented out at its default. To change one, open the file and remove
+the `#` in front of it. `init` ends this step with:
+
+```console
+Every setting is listed in ~/.config/tmuxresume/config.toml.
+```
+
+An existing config file is never rewritten. If yours was written before the
+template existed, `init` points you at the documentation for the full list
+instead. Every setting is described in
+[Configuration](/docs/reference/configuration).
+
+## 8. Recording starts
+
+Last, `init` starts the watcher on the tmux server that's running, so you don't
+have to restart tmux:
+
+```console
+✓ Recording the running tmux server. See saved sessions with `tmuxresume ls`.
+```
+
+If tmux isn't running, it says `Recording starts the next time tmux starts.`
+instead. If a watcher is already recording, `init` says
+`Already recording the running tmux server.`, or, when that watcher is an
+older version, whether it switches to the new one by itself or needs tmux
+restarted.
+
+From here, the watcher saves each session within seconds of any change. Check
+what it has with:
+
+```sh
+tmuxresume ls
+```
+
+To check that everything is wired up, run `tmuxresume doctor`; see
+[Troubleshooting](/docs/troubleshooting) if something shows a cross.
+
+## Running init again
+
+`init` is safe to run again. It doesn't add the line twice, it doesn't touch an
+existing config file, and it asks only about what's still off: restore on start
+if it's off, pane output if it's off, tmux-resurrect sessions not yet imported,
+and the picker key if it's taken.
+
+## Options
+
+| Option | Effect |
+| --- | --- |
+| `-y`, `--yes` | add the line without asking, and skip every other question |
+| `--file <path>` | edit this tmux config instead of the one tmux loads |
+
+With `--yes`, restore on start and pane output stay as they are, nothing is
+imported, and a taken picker key gets a warning telling you to choose one under
+`[picker]` instead of a question. That makes it suitable for a setup script.
+
+`init` works with the tmux server you run it in, or outside tmux, the one on the
+default socket. For a server started with `tmux -L <name>`, run
+`tmuxresume -L <name> init`.
+
+## Next
+
+Work as usual. After your next reboot, read
+[After a reboot](/docs/after-a-reboot).

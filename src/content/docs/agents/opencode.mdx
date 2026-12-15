@@ -1,0 +1,76 @@
+---
+title: OpenCode
+description: How tmuxresume matches each tmux pane running OpenCode to its session through the pane title and opencode db, and resumes it with opencode --session.
+---
+
+An OpenCode pane comes back with `opencode --session <id>`, in the session's
+directory, with the flags it was started with. See
+[How agents come back](/docs/agents) for what all three agents have in common.
+
+## How the session is found
+
+Like Codex, nothing ties a running OpenCode to its session, but OpenCode titles
+each pane `OC | <session title>`. tmuxresume looks the title up in OpenCode's
+database, through `opencode db`, run with the same `opencode` the pane is
+running, so the database is read by the version that wrote it. It reads the
+list of sessions at most every 30 seconds, and leaves out sessions that
+belong to another session, such as a subagent's.
+
+OpenCode cuts long titles short, so a title only has to start the same way as
+a session's. When more than one session matches, tmuxresume prefers, in order:
+
+1. a session whose title matches exactly,
+2. then sessions in the pane's directory,
+3. then the most recently updated session.
+
+The pane comes back in the directory the database gives for that session.
+
+A pane titled plain `OpenCode` hasn't started a session yet, and comes back as
+a fresh `opencode`.
+
+If the title doesn't match any session, tmuxresume falls back to an id given on
+the command line with `--session` or `-s`.
+
+## When it can't tell
+
+A pane whose session can't be matched, or has since been deleted, comes back
+as plain `opencode`, where `/sessions` lists your sessions. `tmuxresume resume`
+tells you which case it was:
+
+```console
+warning: couldn't tell which OpenCode session was open; find it with /sessions
+```
+
+```console
+warning: OpenCode session auth work no longer exists, starting a new one
+```
+
+On resume, tmuxresume asks the database whether the session still exists. If
+the database can't be read, it trusts the saved id.
+
+## Flags carried over
+
+| Flag | Short form | Takes a value |
+| --- | --- | --- |
+| `--model` | `-m` | yes |
+| `--agent` | | yes |
+| `--auto` | | no |
+| `--pure` | | no |
+| `--mini` | | no |
+
+Other flags aren't carried over. One-off commands, such as `opencode run` or
+`opencode serve`, aren't treated as sessions.
+
+## How it's restored
+
+| What was saved | On resume |
+| --- | --- |
+| A session | `opencode <flags> --session <id>` |
+| No session started yet | `opencode` plus the flags |
+| A session that no longer exists | `opencode` plus the flags |
+| No session found | `opencode` plus the flags |
+
+## Version checked against
+
+Checked against OpenCode 1.19.6 with `test/opencode/run.sh` in the tmuxresume
+repository.

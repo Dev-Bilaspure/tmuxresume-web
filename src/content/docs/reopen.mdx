@@ -1,0 +1,73 @@
+---
+title: Reopening what you closed
+description: Bring back a tmux window or pane you closed by mistake with tmuxresume reopen or the picker, with its layout, directory, command and agent conversation.
+---
+
+Closed the wrong window or pane? `tmuxresume reopen`, or the
+[picker](/docs/picker), lists the windows and panes closed in your running
+sessions, newest first. The one you pick goes back where it was.
+
+## Reopen one
+
+```console
+$ tmuxresume reopen
+ Reopen which?
+  dev  pane in code  claude: auth-service  just now
+  dev  window logs   2 panes               12m ago
+ ↑↓ move  enter select  esc cancel
+```
+
+Each row shows the session, then `window <name>` for a whole window or
+`pane in <name>` for a pane of a window that's still open, then what was in it,
+and when it was closed. For a single pane, what was in it is the coding agent
+and its conversation's name, the command, or the directory; for a window with
+several panes, how many panes and agents it had.
+
+Move with the arrow keys or <kbd>j</kbd>/<kbd>k</kbd> and press Enter. Inside
+tmux, the [picker](/docs/picker) shows the same rows under "Closed recently",
+below your saved sessions, so <kbd>prefix</kbd> + <kbd>R</kbd> works too.
+
+When there's nothing to bring back, `reopen` says `Nothing closed to reopen.`
+When it isn't run from a terminal, it prints the list instead of asking.
+
+## What comes back
+
+- **A window** goes back at its old index with its layout. If another window has
+  taken that index since, it goes in the next free one.
+- **A pane** goes back beside its old neighbour. If the window's other panes are
+  all still there, the window's old layout is put back too; otherwise the pane
+  keeps the size of the new split.
+
+Its directory comes back, an agent reopens on its conversation, and a command is
+handled as it is on resume: a viewer such as vim or `tail -f` starts again, and
+anything else is typed at the prompt for you to run. See
+[What comes back](/docs/what-comes-back). If [pane output](/docs/pane-output) is
+on, a shell or command pane also shows what it showed before.
+
+Inside tmux, you're taken to what you reopened. Outside tmux, `reopen` says
+where it went, as in `Reopened window logs in dev.`, and you attach as usual.
+
+## What's listed
+
+Only what was closed since the session started is listed, so a session rebuilt
+after a reboot starts with a clean list. Beyond that:
+
+- Only sessions that are running and [tracked](/docs/choosing-sessions) are
+  included.
+- The list holds the ten most recent closes.
+- Something you've reopened drops off the list.
+- The list comes from what the watcher recorded, so a window or pane closed
+  within a second or two of opening may not be there.
+
+## A whole session
+
+Closing a session, with `kill-session` or by exiting its last pane, doesn't
+delete what tmuxresume saved. It stays in `tmuxresume ls` as `saved`, and you
+bring it back by name:
+
+```sh
+tmuxresume resume web
+```
+
+To get rid of it instead, use `tmuxresume forget web`; see
+[Choosing what's recorded](/docs/choosing-sessions#deleting-a-saved-session).

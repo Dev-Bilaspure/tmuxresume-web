@@ -1,0 +1,46 @@
+name: Reference
+
+on:
+  schedule:
+    - cron: "0 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SOURCE: Dev-Bilaspure/tmuxresume
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fetch the latest release
+        run: |
+          tag=$(gh release view -R "$SOURCE" --json tagName --jq .tagName)
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          mkdir -p /tmp/release
+          gh release download "$tag" -R "$SOURCE" -p "tmuxresume_${tag#v}_linux_amd64.tar.gz" -D /tmp/release
+          tar -xzf /tmp/release/*.tar.gz -C /tmp/release
+          gh api "repos/$SOURCE/contents/internal/config/config.go?ref=$tag" --jq .content | base64 -d > /tmp/release/config.go
+      - run: node scripts/reference.mjs /tmp/release/tmuxresume /tmp/release/config.go
+      - name: Open a pull request if the reference changed
+        run: |
+          if git diff --quiet; then
+            echo "The reference already matches $TAG."
+            exit 0
+          fi
+          branch="reference-$TAG"
+          if git ls-remote --exit-code origin "refs/heads/$branch" > /dev/null; then
+            echo "$branch is already open."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit -am "Update the command and config reference to $TAG"
+          git push origin "$branch"
+          gh pr create --title "Update the reference to $TAG" \
+            --body "Generated from tmuxresume $TAG by scripts/reference.mjs."

@@ -1,0 +1,84 @@
+---
+title: Moving from tmux-resurrect
+description: How tmuxresume compares with tmux-resurrect and tmux-continuum, and how to import your tmux-resurrect sessions with tmuxresume import.
+---
+
+[tmux-resurrect](https://github.com/tmux-plugins/tmux-resurrect) saves and
+restores your tmux environment, and
+[tmux-continuum](https://github.com/tmux-plugins/tmux-continuum) saves it on a
+timer and restores it when tmux starts. They're well established, and
+tmuxresume borrows ideas from both.
+
+## The differences
+
+| | tmux-resurrect + continuum | tmuxresume |
+| --- | --- | --- |
+| When it saves | on a key, or every 15 minutes with continuum | within seconds of any change |
+| Shutdown teardown | can be saved over the last good state | held back, so the last good state survives |
+| What you restore | the whole server | one session, any session, or all of them |
+| Coding agents | started fresh, if added to its list of programs | reopened on the conversation they had open |
+| Commands like `npm run dev` | restarted if their name is on a list | typed at the prompt; restarted only if you list them |
+| Closed a window by mistake | not covered | `tmuxresume reopen` |
+| Older saves | kept for 30 days | recent, hourly and daily snapshots with their times |
+| Install | TPM plugin, shell scripts | a single binary, Homebrew, packages or TPM |
+
+[How it works](/docs/how-it-works) explains how tmuxresume keeps a shutdown
+from being saved, and [Coding agents](/docs/agents) how conversations come
+back.
+
+## Importing your sessions
+
+`tmuxresume import` reads tmux-resurrect's latest save and adds its sessions:
+
+```sh
+tmuxresume import
+```
+
+It looks for the save in `@resurrect-dir` if you set one, and otherwise where
+tmux-resurrect keeps it by default: `~/.tmux/resurrect` if that exists, or else
+`~/.local/share/tmux/resurrect` (under `$XDG_DATA_HOME` if you set it). To
+import another save, pass its file: `tmuxresume import <file>`.
+
+Each session comes in with its windows, their names and layouts, and each
+pane's directory and command. A pane that ran Claude Code, Codex or OpenCode is
+recognised as a coding agent.
+
+Import never touches a session tmuxresume has already saved. It skips it and
+says so:
+
+```console
+$ tmuxresume import
+Skipped dev: tmuxresume already has it saved.
+✓ Imported web (3 windows).
+Bring them back with `tmuxresume resume <name>`, or pick one with `tmuxresume`.
+```
+
+Then bring a session back as you would any other: `tmuxresume resume web`, or
+pick it from the [picker](/docs/picker).
+
+### init offers the import
+
+When you run `tmuxresume init` and it finds a tmux-resurrect save with sessions
+tmuxresume hasn't saved yet, it asks whether to import them, listing their
+names and when tmux-resurrect saved them. `init --yes` skips the question.
+
+## Keeping both installed
+
+You can keep tmux-resurrect and tmux-continuum installed alongside tmuxresume.
+They don't share files.
+
+The one thing to avoid is both rebuilding your sessions when tmux starts. If
+you turn on tmuxresume's [restore on start](/docs/after-a-reboot), turn off
+continuum's `@continuum-restore`, so the two don't both rebuild your sessions:
+
+```tmux
+set -g @continuum-restore 'off'
+```
+
+or remove the `@continuum-restore` line from your tmux config. If you'd rather
+keep continuum's, leave `on_start = false` under `[restore]` in tmuxresume's
+config.
+
+`tmuxresume init` notices when `@continuum-restore` is on and mentions it when
+it offers restore on start, and `tmuxresume doctor` marks the `restore` line ✗
+while both are on. See [Troubleshooting](/docs/troubleshooting#tmux-continuum-also-restores-on-start).

@@ -1,0 +1,146 @@
+---
+title: How it works
+description: How the tmuxresume watcher records your tmux sessions, why a shutdown never overwrites them, and where the snapshots are kept on disk.
+---
+
+tmuxresume has no save key and no timer. A small watcher inside tmux notices
+changes as you make them and saves each session within seconds. This page
+explains what it does, and why the state it saves is the one you want back.
+
+## The watcher
+
+The line `tmuxresume init` adds to your tmux config runs `tmuxresume watch`
+with `run-shell -b`, so the watcher runs inside the tmux server, in the
+background, and exits with it. The [TPM plugin](/docs/install#tmux-plugin-manager)
+starts the same watcher. It finds its server through the `TMUX` variable that
+tmux sets for it.
+
+There's one watcher per tmux socket. It holds a lock in its state directory,
+so a second watcher started for the same socket, for example when you reload
+your tmux config, finds the lock taken and exits. When tmux restarts on the
+same socket, the new watcher waits up to ten seconds for the old one to notice
+its server is gone and stop.
+
+Every two seconds the watcher:
+
+1. lists the panes of every session;
+2. looks at the processes under each pane, to tell a shell from vim, a dev
+   server or a coding agent, and to find which conversation an agent has open;
+3. compares each tracked session with the snapshot it saved last, and writes a
+   new snapshot only when something changed.
+
+While nothing changes, nothing is written. Only the sessions you
+[track](/docs/choosing-sessions) are recorded. A session that tmuxresume is
+rebuilding is left alone until it's finished, so a half-built session is never
+saved. With [pane output](/docs/pane-output) on, the watcher also reads the
+panes that printed something.
+
+If you rename a session in tmux, its snapshots and history move to the new
+name, unless something is already saved under that name.
+
+## Why a shutdown never overwrites your sessions
+
+Shutting a machine down closes programs and windows one by one, and a naive
+recorder would faithfully save that teardown. tmuxresume saves anything that
+adds to a session, such as a new window or a new conversation, straight away,
+but holds back anything that removes from it until the change has lasted 15
+seconds. A shutdown never gets that far, so the last good snapshot survives.
+
+A removal is any change that leaves a session with fewer panes, or with fewer
+panes running a program. Every other change, such as a new pane, an agent
+starting a conversation, a pane moving to another directory or a new layout, is
+saved at the next look. A removal is saved once the session has stayed that
+way for the whole 15 seconds; any further change starts the count again.
+
+This means a window you close on purpose is still in the snapshot for those 15
+seconds. If you want it gone from the snapshot sooner, run `tmuxresume save`,
+which saves every tracked session as it is right now.
+
+### Changing the timing
+
+Both times are settings under `[watch]` in the
+[config file](/docs/reference/configuration):
+
+```toml
+[watch]
+interval = "2s"   # how often to look
+grace = "15s"     # how long a removal must last before it's saved
+```
+
+`interval` must be at least `500ms`, and a change to it takes effect the next
+time tmux starts. The watcher picks up a change to `grace` without a restart. A
+shorter `grace` saves the windows and panes you close sooner, but gives a slow
+shutdown more time to be saved over your sessions.
+
+## Older snapshots
+
+Older snapshots are kept too: the last 20, plus the last one of each hour for a
+day and of each day for a week, so a busy afternoon doesn't push out
+yesterday's layout. `tmuxresume history` lists them with the time each was
+saved, and `history` under `[watch]` sets how many recent ones are kept. See
+[Snapshot history](/docs/history).
+
+## A new session with a saved name
+
+A new session can also take a saved session's name, say when `tmux new -s web`
+is muscle memory after a reboot. tmuxresume knows it isn't the session it
+saved, so the saved one stays until the new session outgrows it, with at
+least as many panes and running programs. Until then:
+
+- `tmuxresume ls` shows the saved session as `saved (name in use)`.
+- `tmuxresume resume web` offers to swap the new session for the saved one. If
+  you say yes, it renames the new session aside, rebuilds the saved one, moves
+  you over to it and closes the new one.
+- `tmuxresume save` keeps the saved session and says so. Name the session, as
+  in `tmuxresume save web`, to save the new one over it anyway.
+
+With [restore on start](/docs/after-a-reboot) turned on, the empty session tmux
+starts with is swapped for the saved one by itself.
+
+## Where snapshots live
+
+Snapshots are JSON files, readable only by you, in `$XDG_STATE_HOME/tmuxresume`
+(by default `~/.local/state/tmuxresume`), one directory per tmux socket. Set
+`TMUXRESUME_HOME` to keep them somewhere else.
+
+The directory for a socket is named after it: `default` for tmux's default
+socket, `work` for `tmux -L work`, and the socket file's name for `tmux -S`.
+Inside tmux, every command uses the socket of the server it runs in; from
+outside, pass `-L` or `-S` as you would to tmux. In each socket's directory:
+
+- `sessions/<name>/current.json` is a session's latest snapshot, and
+  `sessions/<name>/history/` holds the older ones.
+- `sessions/<name>/scrollback/` holds the session's pane output, if you turned
+  it on.
+- `watch.log` is the watcher's log. It starts over when the watcher starts and
+  finds it larger than 1 MB.
+
+The directories are created readable only by you, and so is every file in them.
+A snapshot is written to a temporary file first and then moved into place, so
+a power cut can't leave half a snapshot behind. If a snapshot is damaged
+anyway, tmuxresume warns you and uses the newest readable one from the
+session's history.
+
+## Updating while it runs
+
+You don't need to restart tmux after updating tmuxresume. The watcher checks
+whether the `tmuxresume` it was started from has been replaced, looking it up
+on your `PATH` again if it was started by name. Once the new binary runs, the
+watcher switches to it by itself. Until it does, `tmuxresume doctor` says the
+watcher is recording with the old version and switches to the new one by
+itself.
+
+A watcher from a release too old to report its version can't be told apart
+this way; `doctor` then asks you to restart tmux. See
+[Troubleshooting](/docs/troubleshooting#an-older-watcher-is-still-recording).
+
+## No network connections
+
+tmuxresume never connects to the network: no telemetry, no update checks, no
+account. It runs `tmux`, `ps` and, for OpenCode, `opencode db`, and reads and
+writes files on your machine.
+
+Two things around it do use the network. Installing or updating downloads the
+binary from GitHub, whether through the TPM plugin, Homebrew or a release
+package. And the coding agents it resumes, such as Claude Code, connect to
+their own services as they always do; tmuxresume only starts them again.

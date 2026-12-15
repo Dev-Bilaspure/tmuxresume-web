@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { formatCount, repoUrl } from "@/lib/github";
 import { activeIndex, sections, type SectionId } from "@/lib/sections";
@@ -71,6 +72,9 @@ export function StatusBar({ stars }: { stars: number | null }) {
           </li>
         ))}
       </ol>
+      <Link className={styles.github} href="/docs">
+        docs
+      </Link>
       <a className={styles.github} href={repoUrl}>
         {stars === null ? "GitHub" : `★ ${formatCount(stars)}`}
       </a>

@@ -1,0 +1,71 @@
+---
+title: Contributing
+description: How to report a bug, suggest a feature, build and test tmuxresume, send a pull request, or report a security problem privately.
+---
+
+Bug reports, fixes and ideas are welcome.
+
+## Reporting a bug
+
+If something didn't come back the way you expected,
+[open an issue](https://github.com/Dev-Bilaspure/tmuxresume/issues/new/choose)
+with the output of `tmuxresume doctor`. The bug form also asks for
+`tmuxresume --version`, `tmux -V` and your OS, what you expected to come back
+and what did, and anything relevant from the watcher's log,
+`~/.local/state/tmuxresume/default/watch.log` (the folder is named after the
+tmux socket). Snapshots, pane output and the log can contain paths, commands
+and anything a pane printed, so look through what you paste and leave out
+anything private. [Troubleshooting](/docs/troubleshooting) may solve it first.
+
+## Suggesting a feature
+
+Open an issue describing the problem it solves before writing code. tmuxresume
+tries to stay small, so a feature has to be useful to most tmux users to earn
+its place, and talking it through first saves you work on something that might
+not fit.
+
+## Building, testing and pull requests
+
+[CONTRIBUTING.md](https://github.com/Dev-Bilaspure/tmuxresume/blob/main/CONTRIBUTING.md)
+covers building, testing and pull requests. You need Go, at the version in
+`go.mod`, and tmux 3.0 or newer:
+
+```sh
+go build ./cmd/tmuxresume
+go test ./...
+```
+
+The tests start their own tmux servers on private sockets, so they don't touch
+your sessions. CI also runs `go test -race ./...` and golangci-lint, which
+formats with gofumpt and goimports. Changes to how tmuxresume finds or resumes
+a coding agent are also checked against the real Claude Code, Codex and
+OpenCode CLIs, which `test/claude/run.sh`, `test/codex/run.sh` and
+`test/opencode/run.sh` run in Docker against a fake model, with no account or
+API key. Keep each pull request to one change, with a test that would fail
+without it, and make sure `go test ./...` and `golangci-lint run` pass.
+
+## Security problems
+
+Don't open a public issue for a security problem.
+[SECURITY.md](https://github.com/Dev-Bilaspure/tmuxresume/blob/main/SECURITY.md)
+explains how to report one privately, through GitHub's private vulnerability
+reporting, and what tmuxresume touches: the commands it runs, the files it
+keeps, what it types back into shells, and the TPM plugin's checksum check.
+Fixes go into the latest release, and you're credited in its notes unless
+you'd rather not be.
+
+## Releases
+
+Releases follow
+[RELEASING.md](https://github.com/Dev-Bilaspure/tmuxresume/blob/main/RELEASING.md).
+A maintainer starts the Release workflow on `main`, which works out the next
+version, checks that CI passed, runs the shell completion and real-agent checks
+that CI doesn't, and waits for approval before it tags the release, publishes
+it on GitHub and updates the Homebrew cask. TPM plugins pick up a release on
+their next update, and running watchers switch to a new binary by themselves.
+
+## License
+
+tmuxresume is released under the
+[MIT License](https://github.com/Dev-Bilaspure/tmuxresume/blob/main/LICENSE).
+By contributing, you agree that your work is released under it too.

@@ -1,0 +1,194 @@
+---
+title: Choosing what's recorded
+description: Record every tmux session or only some with track, untrack, ignore and globs, save right away, delete saved sessions, and see what's saved with ls and show.
+---
+
+By default, tmuxresume records every tmux session. You can narrow that down to
+the sessions you care about, leave out the ones you don't, save on demand, and
+delete what you no longer need.
+
+| Command | What it does |
+| --- | --- |
+| `tmuxresume track dev web` | record only these sessions |
+| `tmuxresume untrack scratch` | stop recording a session |
+| `tmuxresume save` | save right now instead of waiting for the watcher |
+| `tmuxresume forget scratch` | delete a saved session and its history |
+| `tmuxresume ls` | list saved sessions |
+| `tmuxresume show web` | what's in a saved session |
+
+## Recording only some sessions
+
+```console
+$ tmuxresume track dev web
+Tracking dev, web
+Updated ~/.config/tmuxresume/config.toml
+```
+
+The first `track` replaces the default of recording every session, so from then
+on only `dev` and `web` are recorded. Each later `track` adds to the list:
+
+```console
+$ tmuxresume track notes
+Tracking dev, web, notes
+Updated ~/.config/tmuxresume/config.toml
+```
+
+Tab completion for `track` offers the sessions that are running.
+
+## Leaving a session out
+
+```console
+$ tmuxresume untrack scratch
+Tracking * (ignoring scratch)
+Updated ~/.config/tmuxresume/config.toml
+```
+
+While every session is recorded, `untrack` adds the session to an ignore list.
+If you've tracked sessions by name, `untrack` takes the name off that list
+instead; take the last one off and the output reads `Tracking nothing`.
+
+`track` undoes an `untrack`: tracking `scratch` again takes it off the ignore
+list, and you're back where you started.
+
+Tab completion for `untrack` offers both running and saved sessions.
+
+## In the config file
+
+`track` and `untrack` edit your
+[config file](/docs/reference/configuration),
+`~/.config/tmuxresume/config.toml`, for you. You can also set the two lists by
+hand:
+
+```toml
+# sessions to record; globs work. Default: every session
+track = ["dev", "web"]
+ignore = []
+```
+
+A session is recorded when its name matches something in `track` and nothing in
+`ignore`. The default is `track = ["*"]` and an empty `ignore`.
+
+Both lists take globs, matched against the whole session name: `*` matches any
+run of characters and `?` matches one, as in `work-*` or `tmp-?`. The commands
+take globs too; quote them so your shell doesn't expand them:
+
+```sh
+tmuxresume track 'work-*'
+tmuxresume untrack 'tmp-*'
+```
+
+`track` refuses a session that an `ignore` glob still hides, and tells you which
+pattern to remove first:
+
+```console
+$ tmuxresume track tmp-x
+tmuxresume: tmp-x is ignored by "tmp-*" under ignore in ~/.config/tmuxresume/config.toml; remove that first
+```
+
+The commands change only the `track` and `ignore` lines and keep the rest of the
+file, comments included. A `track` list written across several lines is the
+exception: `track` and `untrack` stop with `"track" spans several lines; edit it
+by hand`.
+
+The watcher picks up changes to the config file without a restart, except to
+`interval`, which takes effect the next time tmux starts.
+
+## What happens to an untracked session
+
+Untracking a session stops the watcher from saving it. Its saved copy, with its
+older snapshots, stays until you [forget](#deleting-a-saved-session) it. After
+that:
+
+- `tmuxresume ls` and the [picker](/docs/picker) still list the saved copy, and
+  `tmuxresume resume <name>` still rebuilds it.
+- `tmuxresume resume --all` and [restore on start](/docs/after-a-reboot#restore-on-start)
+  skip it.
+- `tmuxresume reopen` doesn't list windows and panes closed in it.
+- `tmuxresume save` without names skips it; naming it saves it anyway.
+- Tab completion marks it as `not tracked` while it's running.
+
+## Saving right now
+
+The watcher saves each session within seconds of any change, so you rarely need
+to save by hand. To save at once:
+
+```console
+$ tmuxresume save
+Saved dev (4 windows, 5 panes)
+Saved web (3 windows, 4 panes)
+```
+
+With no names, `save` saves every tracked session that's running. Name sessions
+to save only those, tracked or not:
+
+```sh
+tmuxresume save web
+```
+
+The watcher holds back a change that removes something from a session, such as
+a closed window, until it has lasted 15 seconds, so that a shutdown can't overwrite your sessions
+([why](/docs/how-it-works#why-a-shutdown-never-overwrites-your-sessions)).
+`save` doesn't wait, which is useful when you've closed things on purpose and
+want that saved now.
+
+You may see:
+
+- `Skipped web: it is being restored.` while `web` is being rebuilt.
+- `Kept the saved web: the running one is a new, smaller session. Name it to
+  save it anyway.` when a new session has taken a saved session's name; see
+  [After a reboot](/docs/after-a-reboot#when-a-new-session-took-the-name).
+  `tmuxresume save web` saves it over the old one.
+- `No tracked sessions are running.` when there's nothing to save.
+
+## Deleting a saved session
+
+```console
+$ tmuxresume forget scratch
+Forgot scratch
+```
+
+`forget` deletes a saved session and its history, including its saved
+[pane output](/docs/pane-output). It takes several names at once. In the
+[picker](/docs/picker#forgetting-a-saved-session), <kbd>x</kbd> does the same
+for the session under the cursor.
+
+A session that's still running and tracked is saved again by the watcher within
+seconds, and `forget` reminds you of that. To stop recording it for good,
+untrack it, then forget it:
+
+```sh
+tmuxresume untrack scratch
+tmuxresume forget scratch
+```
+
+## Seeing what's saved
+
+`tmuxresume ls` lists saved sessions:
+
+```console
+$ tmuxresume ls
+NAME  WINDOWS  PANES  AGENTS  SAVED   STATUS
+dev   4        5      2       3h ago  running
+web   3        4      2       3h ago  saved
+```
+
+The status is `saved` when the session isn't running, `running` when it is, and
+`saved (name in use)` when a new session has taken its name. With nothing saved
+yet, `ls` says `No saved sessions yet.`
+
+`tmuxresume show` lists what's in one saved session: each window, with `*`
+marking the active one, and each pane's directory and what runs in it:
+
+```console
+$ tmuxresume show web
+web, saved Dec 15 at 09:12:40 (3h ago)
+* 1: code
+    ~/src/web      claude  auth-service (2c5b8e1f7a90) --model opus
+    ~/src/web/api  shell
+  2: server
+    ~/src/web      command  npm run dev
+```
+
+A coding agent's pane shows its conversation's name, the end of its id, and the
+flags that will be carried over. To look inside an older snapshot, add
+`--snapshot <id>`; see [History](/docs/history).

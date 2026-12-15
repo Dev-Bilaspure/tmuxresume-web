@@ -1,0 +1,89 @@
+---
+title: Codex
+description: How tmuxresume matches each tmux pane running Codex to its thread through the pane title and session_index.jsonl, and resumes it with codex resume.
+---
+
+A Codex pane comes back with `codex resume <id>`, in the thread's directory,
+with the flags it was started with. See [How agents come back](/docs/agents)
+for what all three agents have in common.
+
+## How the thread is found
+
+Codex keeps its conversations in a background process shared by every running
+Codex, so nothing on disk says which pane has which thread. It does two things
+tmuxresume can use:
+
+- It titles each pane `<thread name> | <dir>`.
+- It lists thread names in `~/.codex/session_index.jsonl`, adding a line each
+  time a thread is named or renamed.
+
+tmuxresume matches the two up. Codex shortens long names in the title, so a
+title only has to start the same way as a thread's name. When more than one
+thread matches, tmuxresume prefers, in order:
+
+1. a thread whose name matches the title exactly,
+2. then threads in the pane's own directory,
+3. then the most recently updated thread.
+
+The thread's directory comes from its rollout file under `~/.codex/sessions/`,
+and the pane comes back in that directory.
+
+A pane whose title is only its directory's name hasn't started a thread yet,
+and comes back as a fresh `codex`.
+
+If the title doesn't match any thread, tmuxresume falls back to an id given on
+the command line, as in `codex resume <id>`.
+
+## When it can't tell
+
+When tmuxresume can't tell which thread a pane had, for example because
+terminal titles are turned off in Codex, the pane opens `codex resume`, which
+lists that directory's threads so you can pick one.
+
+The same happens when a saved thread has since been deleted, and
+`tmuxresume resume` tells you:
+
+```console
+warning: Codex thread auth work no longer exists, opening the picker instead
+```
+
+## Flags carried over
+
+| Flag | Short form | Takes a value |
+| --- | --- | --- |
+| `--model` | `-m` | yes |
+| `--profile` | `-p` | yes |
+| `--sandbox` | `-s` | yes |
+| `--ask-for-approval` | `-a` | yes |
+| `--add-dir` | | yes |
+| `--enable` | | yes |
+| `--disable` | | yes |
+| `--local-provider` | | yes |
+| `--oss` | | no |
+| `--search` | | no |
+| `--no-alt-screen` | | no |
+| `--dangerously-bypass-approvals-and-sandbox` | | no |
+
+Other flags, such as `-c` or `--config`, aren't carried over. One-off commands,
+such as `codex exec` or `codex review`, aren't treated as conversations.
+
+## How it's restored
+
+| What was saved | On resume |
+| --- | --- |
+| A thread | `codex resume <flags> <id>` |
+| No thread started yet | `codex` plus the flags |
+| A thread that no longer exists | `codex resume` plus the flags, which opens the picker |
+| No thread found | `codex resume` plus the flags, which opens the picker |
+
+## `CODEX_HOME`
+
+If you set `CODEX_HOME`, tmuxresume reads `session_index.jsonl` and the rollout
+files from there instead of `~/.codex`, as Codex itself does. tmuxresume reads
+the variable from its own environment, so the watcher has to see the same
+value as Codex.
+
+## Version checked against
+
+Checked against Codex 0.175 with `test/codex/run.sh` in the tmuxresume
+repository.

@@ -1,0 +1,75 @@
+{
+  "version": "0.2.1",
+  "root": {
+    "name": "tmuxresume",
+    "help": "tmuxresume records your tmux sessions (windows, panes, directories and the Claude Code,\nCodex and OpenCode conversations running in them) and rebuilds them after a reboot.\n\nUsage:\n  tmuxresume [flags]\n  tmuxresume [command]\n\nAvailable Commands:\n  completion  Generate the autocompletion script for the specified shell\n  doctor      Check that recording works\n  forget      Delete saved sessions and their history\n  help        Help about any command\n  history     List older snapshots of a session\n  import      Import the sessions tmux-resurrect saved\n  init        Start recording: add the watcher to tmux.conf and start it now\n  ls          List saved sessions\n  reopen      Bring back a window or pane you closed\n  resume      Rebuild a saved session and attach to it\n  save        Save sessions right now\n  show        Show what a saved session contains\n  track       Record only these sessions (plus any already tracked)\n  untrack     Stop recording these sessions\n\nFlags:\n  -h, --help                 help for tmuxresume\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S\n  -v, --version              version for tmuxresume\n\nUse \"tmuxresume [command] --help\" for more information about a command."
+  },
+  "commands": [
+    {
+      "name": "completion",
+      "summary": "Generate the autocompletion script for the specified shell",
+      "help": "Generate the autocompletion script for tmuxresume for the specified shell.\nSee each sub-command's help for details on how to use the generated script.\n\nUsage:\n  tmuxresume completion [command]\n\nAvailable Commands:\n  bash        Generate the autocompletion script for bash\n  fish        Generate the autocompletion script for fish\n  powershell  Generate the autocompletion script for powershell\n  zsh         Generate the autocompletion script for zsh\n\nFlags:\n  -h, --help   help for completion\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S\n\nUse \"tmuxresume completion [command] --help\" for more information about a command."
+    },
+    {
+      "name": "doctor",
+      "summary": "Check that recording works",
+      "help": "Check that recording works\n\nUsage:\n  tmuxresume doctor [flags]\n\nFlags:\n  -h, --help   help for doctor\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S"
+    },
+    {
+      "name": "forget",
+      "summary": "Delete saved sessions and their history",
+      "help": "Delete saved sessions and their history\n\nUsage:\n  tmuxresume forget <session...> [flags]\n\nFlags:\n  -h, --help   help for forget\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S"
+    },
+    {
+      "name": "history",
+      "summary": "List older snapshots of a session",
+      "help": "List older snapshots of a session\n\nUsage:\n  tmuxresume history <session> [flags]\n\nFlags:\n  -h, --help   help for history\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S"
+    },
+    {
+      "name": "import",
+      "summary": "Import the sessions tmux-resurrect saved",
+      "help": "Import the sessions in a tmux-resurrect save, by default the latest one.\nSessions tmuxresume has saved itself are left alone.\n\nUsage:\n  tmuxresume import [file] [flags]\n\nFlags:\n  -h, --help   help for import\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S"
+    },
+    {
+      "name": "init",
+      "summary": "Start recording: add the watcher to tmux.conf and start it now",
+      "help": "Start recording: add the watcher to tmux.conf and start it now\n\nUsage:\n  tmuxresume init [flags]\n\nFlags:\n      --file string   tmux config to edit (default: the one tmux loads)\n  -h, --help          help for init\n  -y, --yes           don't ask before editing tmux.conf\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S"
+    },
+    {
+      "name": "ls",
+      "summary": "List saved sessions",
+      "help": "List saved sessions\n\nUsage:\n  tmuxresume ls [flags]\n\nAliases:\n  ls, list\n\nFlags:\n  -h, --help   help for ls\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S"
+    },
+    {
+      "name": "reopen",
+      "summary": "Bring back a window or pane you closed",
+      "help": "Bring back a window or pane closed in a running session, with its layout, its\ndirectories and the programs and conversations that were running in it.\n\nUsage:\n  tmuxresume reopen [flags]\n\nFlags:\n  -h, --help   help for reopen\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S"
+    },
+    {
+      "name": "resume",
+      "summary": "Rebuild a saved session and attach to it",
+      "help": "Rebuild a saved session and attach to it. If the session is already running,\nresume just attaches. Without a session name it asks which one to bring back.\n\nUsage:\n  tmuxresume resume [session] [flags]\n\nAliases:\n  resume, r, restore\n\nFlags:\n      --all               rebuild every saved session that isn't running, without attaching\n      --as string         rebuild under a different session name\n      --create            start an empty session if nothing is saved under that name\n  -d, --detached          rebuild without attaching\n      --dry-run           print the tmux commands instead of running them\n  -h, --help              help for resume\n      --snapshot string   rebuild from an older snapshot (see tmuxresume history)\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S"
+    },
+    {
+      "name": "save",
+      "summary": "Save sessions right now",
+      "help": "Save the named sessions, or every tracked session, right now instead of waiting for the watcher.\n\nUsage:\n  tmuxresume save [session...] [flags]\n\nFlags:\n  -h, --help   help for save\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S"
+    },
+    {
+      "name": "show",
+      "summary": "Show what a saved session contains",
+      "help": "Show what a saved session contains\n\nUsage:\n  tmuxresume show <session> [flags]\n\nFlags:\n  -h, --help              help for show\n      --snapshot string   show an older snapshot (see tmuxresume history)\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S"
+    },
+    {
+      "name": "track",
+      "summary": "Record only these sessions (plus any already tracked)",
+      "help": "Record only these sessions (plus any already tracked)\n\nUsage:\n  tmuxresume track <session...> [flags]\n\nFlags:\n  -h, --help   help for track\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S"
+    },
+    {
+      "name": "untrack",
+      "summary": "Stop recording these sessions",
+      "help": "Stop recording these sessions\n\nUsage:\n  tmuxresume untrack <session...> [flags]\n\nFlags:\n  -h, --help   help for untrack\n\nGlobal Flags:\n  -L, --socket-name string   tmux socket name, as in tmux -L\n  -S, --socket-path string   tmux socket path, as in tmux -S"
+    }
+  ],
+  "template": "# tmuxresume settings. Each one is shown commented out, with its default;\n# remove the # in front of a setting to change it. Changes apply without\n# restarting tmux, except to watch.interval.\n\n# Sessions to record, by name or glob such as \"work-*\". tmuxresume track\n# and untrack edit these for you.\n# track = [\"*\"]\n# ignore = []\n\n[watch]\n# How often to look for changes.\n# interval = \"2s\"\n# How long a removal must last before it's saved, so a shutdown closing\n# everything one by one doesn't overwrite your sessions.\n# grace = \"15s\"\n# Recent snapshots to keep, besides hourly and daily ones.\n# history = 20\n\n[restore]\n# Bring saved sessions back whenever tmux starts. This also starts the\n# Claude Code, Codex and OpenCode sessions they had open.\n# on_start = false\n# Commands to start on restore instead of just typing, such as \"npm run dev\".\n# run = []\n# Lines of output each pane brings back; 0 is off. The output is kept on\n# disk and can include secrets that were printed.\n# scrollback = 0\n\n[picker]\n# prefix + this key opens the session picker; \"\" for none.\n# key = \"R\""
+}
