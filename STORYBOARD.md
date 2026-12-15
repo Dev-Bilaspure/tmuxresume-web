@@ -64,8 +64,11 @@ comes back, not read how. Mechanics (the 2-second check, the 15-second grace,
 retention tiers in detail) belong in the docs.
 
 One 3D world, one pinned canvas, one camera. Scrolling flies the camera
-through three chapters; captions are plain HTML over the scene, so they're
-instant, readable and searchable. Every character in the scene is a real
+through three chapters. Captions are plain HTML, so they're instant, readable
+and searchable, and they work like film subtitles: a fixed band near the
+bottom, fading in and out with the story, over a soft floor fog. The camera
+frames every captioned moment with the scene above that band, so text never
+sits on top of terminal text. Every character in the scene is a real
 glyph on a monospace grid.
 
 The scene lives in a room: a deep night backdrop with a soft light that dies
