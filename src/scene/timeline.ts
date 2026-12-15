@@ -56,7 +56,7 @@ export function fitFor(aspect: number): number {
   return Math.max(1, 1.5 / aspect) ** 0.75;
 }
 
-export const viewDistance = 175;
+export const viewDistance = 280;
 
 function keyframes(aspect: number, intro: number): [number, Pose][] {
   const wide = aspect > 1.1;
@@ -71,7 +71,7 @@ function keyframes(aspect: number, intro: number): [number, Pose][] {
   );
   const settled = away({ position: [34, 12, 232], target: [0, -6, -6] });
 
-  const front = (z: number): Pose => away({ position: [0, -6, z + viewDistance], target: [0, -24, z] });
+  const front = (z: number): Pose => away({ position: [0, 2, z + viewDistance], target: [0, -16, z] });
 
   return [
     [0, lerpPose(closeUp, establishing, smooth(intro))],
@@ -88,7 +88,7 @@ function keyframes(aspect: number, intro: number): [number, Pose][] {
     [2.15, away({ position: [340, 90, 300], target: [0, -10, -220] })],
     [2.32, front(0)],
     ...history.map((_, i): [number, Pose] => [2.47 + i * 0.15, front(-layerSpacing * (i + 1))]),
-    [3, away({ position: [0, 14, 175 - layerSpacing * history.length + 40], target: [0, -8, -layerSpacing * history.length] })],
+    [3, away({ position: [0, 12, viewDistance + 30 - layerSpacing * history.length], target: [0, -16, -layerSpacing * history.length] })],
   ];
 }
 
