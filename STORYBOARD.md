@@ -221,9 +221,9 @@ check.
 1. ~~Project setup, tokens, fonts, status bar, static hero.~~
 2. ~~The reboot chapter.~~
 3. ~~The sessions and rewind chapters, atmosphere and glow.~~
-4. The install section's finish: comparison, links, a closing moment.
-5. Phones, reduced motion, no WebGL; Lighthouse in CI.
-6. Deploy to tmuxresume.vercel.app.
+4. ~~The install section's finish: comparison, links, a closing moment.~~
+5. ~~Phones, reduced motion, no WebGL; Lighthouse in CI.~~
+6. ~~Deploy to tmuxresume.vercel.app.~~
 7. The docs, once the landing page is solid; then the README slims down in
    the Go repo.
 8. The guides, one at a time.
