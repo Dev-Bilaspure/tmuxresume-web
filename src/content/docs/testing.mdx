@@ -1,0 +1,82 @@
+---
+title: How it's tested
+description: How tmuxresume is tested on every change, before every release and after it ships, against real tmux servers and the real Claude Code, Codex and OpenCode CLIs.
+---
+
+tmuxresume rebuilds sessions you care about, so it's tested the way it's used:
+against a real tmux server, with real programs running in the panes. Every
+check below is in the repository, so you can read it or run it yourself.
+
+## On every change
+
+Every push runs the whole test suite, about 170 tests, with Go's race detector:
+
+| Where | tmux |
+| --- | --- |
+| Ubuntu 22.04 | 3.2 |
+| the latest Ubuntu | the version it ships |
+| the latest macOS | the latest from Homebrew |
+| Ubuntu 20.04, in Docker | 3.0 |
+| Debian 11, in Docker | 3.1 |
+| Debian 12, in Docker | 3.3 |
+| Ubuntu 24.04, in Docker | 3.4 |
+
+About 60 of these tests start their own tmux server, build sessions in it, save
+them, tear everything down and restore it, then check what came back: windows
+at their indexes and names, panes in their layout and directories, viewers
+started again, commands typed but not run, pane output, closed windows and
+panes reopened in place. The watcher's tests check that additions are saved
+straight away and that removals wait out the grace period, so a shutdown can't
+overwrite a session.
+
+The Docker runs use [`test/tmux/run.sh`](https://github.com/Dev-Bilaspure/tmuxresume/blob/main/test/tmux/run.sh),
+which runs the same suite against the tmux each image ships.
+
+## Before every release
+
+Releases go through a workflow that runs these checks before anything is
+tagged, and waits for a person to approve it:
+
+- **Claude Code, Codex and OpenCode.** Each check installs the agent's real,
+  latest CLI in Docker, runs it against a fake model so no account or API key
+  is needed, builds a session of agent panes, saves it, kills everything as a
+  reboot would, resumes it, and checks every pane is back on the right
+  conversation. For Claude Code that includes panes that moved to another
+  conversation with `/clear` or were renamed with `/rename`.
+- **Shell completion.** It builds the release packages and the Homebrew cask,
+  installs each on a stock Debian, Ubuntu, Fedora and Alpine system and with
+  Homebrew, and presses Tab in bash, zsh and fish.
+- **By hand.** Before each release, the maintainer also runs through the whole
+  flow on real machines, macOS and Linux: first upgrading an existing install,
+  then from a fresh one, from `tmuxresume init` through every feature to
+  restoring sessions with coding agents in them.
+
+## After every release
+
+The same workflow then downloads the published binary and checks it against
+the release's checksums, checks that Homebrew serves the new version, and
+installs it fresh through the tmux plugin manager.
+
+## What isn't covered
+
+- **FreeBSD** binaries are built for every release but aren't tested in CI.
+- **The agent checks** run before releases, not on every change, and against a
+  fake model. A new version of an agent can change how its conversations are
+  stored; if one stops coming back, please
+  [open an issue](https://github.com/Dev-Bilaspure/tmuxresume/issues/new/choose).
+- **WSL** isn't tested separately; it runs the Linux build.
+
+## Running them yourself
+
+The unit and integration tests need Go and tmux. The rest need Docker.
+
+```sh
+go test -race ./...
+test/tmux/run.sh
+test/claude/run.sh
+test/codex/run.sh
+test/opencode/run.sh
+test/completion/run.sh
+```
+
+[Contributing](/docs/contributing) covers building and sending changes.

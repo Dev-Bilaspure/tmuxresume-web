@@ -46,7 +46,10 @@ export const nav: DocSection[] = [
   },
   {
     title: "Under the hood",
-    pages: [{ slug: "how-it-works", title: "How it works" }],
+    pages: [
+      { slug: "how-it-works", title: "How it works" },
+      { slug: "testing", title: "How it's tested" },
+    ],
   },
   {
     title: "Help",
