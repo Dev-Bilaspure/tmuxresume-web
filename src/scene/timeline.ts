@@ -1,0 +1,82 @@
+export type Vec3 = [number, number, number];
+export type Pose = { position: Vec3; target: Vec3 };
+
+export const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
+export const ramp = (x: number, from: number, to: number) => clamp01((x - from) / (to - from));
+export const smooth = (t: number) => t * t * (3 - 2 * t);
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+const mix3 = (a: Vec3, b: Vec3, t: number): Vec3 => [mix(a[0], b[0], t), mix(a[1], b[1], t), mix(a[2], b[2], t)];
+
+export type Story = {
+  power: number;
+  shatter: number;
+  typed: number;
+  command: number;
+  pulse: number;
+  rebuild: number;
+};
+
+export function story(p: number): Story {
+  return {
+    power: 1 - ramp(p, 0.2, 0.28),
+    shatter: ramp(p, 0.23, 0.5),
+    typed: ramp(p, 0.53, 0.62),
+    command: ramp(p, 0.5, 0.53) * (1 - ramp(p, 0.68, 0.75)),
+    pulse: ramp(p, 0.63, 0.73),
+    rebuild: ramp(p, 0.65, 0.9),
+  };
+}
+
+export function rebuildStart(order: number): number {
+  return order * 0.7;
+}
+
+export function paneRebuild(rank: number, ranks: number, rebuild: number): number {
+  const start = rebuildStart(rank / ranks);
+  return smooth(ramp(rebuild, start, start + 0.3));
+}
+
+export const commandPoint: Vec3 = [0, 0, 30];
+
+function lerpPose(a: Pose, b: Pose, t: number): Pose {
+  return { position: mix3(a.position, b.position, t), target: mix3(a.target, b.target, t) };
+}
+
+function commandDistance(aspect: number): number {
+  const halfWidth = 19;
+  return Math.max(52, halfWidth / (Math.tan((15 * Math.PI) / 180) * aspect));
+}
+
+function keyframes(aspect: number, intro: number): [number, Pose][] {
+  const wide = aspect > 1.1;
+  const fit = Math.max(1, 1.5 / aspect) ** 0.75;
+  const away = ({ position, target }: Pose): Pose => ({ target, position: mix3(target, position, fit) });
+
+  const closeUp: Pose = { position: [-26, 22, 52], target: [-34, 18, 0] };
+  const establishing = away(
+    wide
+      ? { position: [-34, 18, 265], target: [-82, -4, -10] }
+      : { position: [18, 10, 190], target: [0, -20, -10] },
+  );
+
+  const settled = wide ? establishing : away({ position: [6, 8, 205], target: [0, -6, -6] });
+
+  return [
+    [0, lerpPose(closeUp, establishing, smooth(intro))],
+    [0.18, settled],
+    [0.5, away({ position: [4, 6, 118], target: [0, 0, 0] })],
+    [0.63, { position: [commandPoint[0], 2, commandPoint[2] + commandDistance(aspect)], target: commandPoint }],
+    [0.9, away({ position: [16, 2, 226], target: [0, -13, -6] })],
+    [1, away({ position: [8, 0, 220], target: [0, -13, -6] })],
+  ];
+}
+
+export function cameraAt(p: number, intro: number, aspect: number): Pose {
+  const frames = keyframes(aspect, intro);
+  const next = frames.findIndex(([at]) => at >= p);
+  if (next === 0) return frames[0][1];
+  if (next === -1) return frames[frames.length - 1][1];
+  const [from, a] = frames[next - 1];
+  const [to, b] = frames[next];
+  return lerpPose(a, b, smooth(ramp(p, from, to)));
+}
