@@ -1,3 +1,5 @@
+import { history } from "./shop";
+
 export type Vec3 = [number, number, number];
 export type Pose = { position: Vec3; target: Vec3 };
 
@@ -14,6 +16,7 @@ export type Story = {
   command: number;
   pulse: number;
   rebuild: number;
+  sweep: number;
 };
 
 export function story(p: number): Story {
@@ -24,6 +27,7 @@ export function story(p: number): Story {
     command: ramp(p, 0.5, 0.53) * (1 - ramp(p, 0.68, 0.75)),
     pulse: ramp(p, 0.63, 0.73),
     rebuild: ramp(p, 0.65, 0.9),
+    sweep: ramp(p, 0.88, 0.98),
   };
 }
 
@@ -37,6 +41,7 @@ export function paneRebuild(rank: number, ranks: number, rebuild: number): numbe
 }
 
 export const commandPoint: Vec3 = [0, 0, 30];
+export const layerSpacing = 110;
 
 function lerpPose(a: Pose, b: Pose, t: number): Pose {
   return { position: mix3(a.position, b.position, t), target: mix3(a.target, b.target, t) };
@@ -47,27 +52,42 @@ function commandDistance(aspect: number): number {
   return Math.max(52, halfWidth / (Math.tan((15 * Math.PI) / 180) * aspect));
 }
 
+export function fitFor(aspect: number): number {
+  return Math.max(1, 1.5 / aspect) ** 0.75;
+}
+
+export const viewDistance = 175;
+
 function keyframes(aspect: number, intro: number): [number, Pose][] {
   const wide = aspect > 1.1;
-  const fit = Math.max(1, 1.5 / aspect) ** 0.75;
+  const fit = fitFor(aspect);
   const away = ({ position, target }: Pose): Pose => ({ target, position: mix3(target, position, fit) });
 
   const closeUp: Pose = { position: [-26, 22, 52], target: [-34, 18, 0] };
   const establishing = away(
     wide
-      ? { position: [-34, 18, 265], target: [-82, -4, -10] }
+      ? { position: [-20, 22, 330], target: [-64, -6, -10] }
       : { position: [18, 10, 190], target: [0, -20, -10] },
   );
+  const settled = away({ position: [34, 12, 232], target: [0, -6, -6] });
 
-  const settled = wide ? establishing : away({ position: [6, 8, 205], target: [0, -6, -6] });
+  const front = (z: number): Pose => away({ position: [0, -2, z + viewDistance], target: [0, -8, z] });
 
   return [
     [0, lerpPose(closeUp, establishing, smooth(intro))],
-    [0.18, settled],
+    [0.08, establishing],
+    [0.2, settled],
     [0.5, away({ position: [4, 6, 118], target: [0, 0, 0] })],
     [0.63, { position: [commandPoint[0], 2, commandPoint[2] + commandDistance(aspect)], target: commandPoint }],
     [0.9, away({ position: [16, 2, 226], target: [0, -13, -6] })],
     [1, away({ position: [8, 0, 220], target: [0, -13, -6] })],
+    [1.3, away({ position: [40, 150, 600], target: [0, 10, -210] })],
+    [1.72, away({ position: [-320, 90, 500], target: [0, 10, -240] })],
+    [2, away({ position: [-300, 40, 280], target: [0, 0, -180] })],
+    [2.15, away({ position: [340, 90, 300], target: [0, -10, -220] })],
+    [2.32, front(0)],
+    ...history.map((_, i): [number, Pose] => [2.47 + i * 0.15, front(-layerSpacing * (i + 1))]),
+    [3, away({ position: [0, 14, 175 - layerSpacing * history.length + 40], target: [0, -8, -layerSpacing * history.length] })],
   ];
 }
 
