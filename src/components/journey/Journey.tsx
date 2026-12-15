@@ -12,7 +12,7 @@ const chapters: Chapter[] = [
     travel: 420,
     captions: [
       { at: 0.38, text: "Then you restart." },
-      { at: 0.57, text: "One command:", hidden: "tmuxresume resume shop" },
+      { at: 0.52, text: "One command:", hidden: "tmuxresume resume shop" },
       {
         at: 0.92,
         low: true,
@@ -88,7 +88,10 @@ export function Journey({ children }: { children: ReactNode }) {
   }, []);
 
   useEffect(() => {
-    if (!supportsWebGL()) return;
+    if (!supportsWebGL()) {
+      root.current?.setAttribute("data-still", "");
+      return;
+    }
     let cancelled = false;
     let stop: (() => void) | undefined;
     const start = () =>

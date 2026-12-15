@@ -39,6 +39,7 @@ import {
   paneRebuild,
   ramp,
   smooth,
+  stillFor,
   story,
   viewDistance,
 } from "./timeline";
@@ -244,7 +245,7 @@ async function build(canvas: HTMLCanvasElement, root: HTMLElement, chapters: HTM
     t.uTime.value = elapsed;
     typed.visible = s.command > 0;
 
-    ring.visible = s.pulse > 0 && s.pulse < 1;
+    ring.visible = !reduced && s.pulse > 0 && s.pulse < 1;
     ring.scale.setScalar(1.5 + smooth(s.pulse) * 160);
     ring.material.opacity = (1 - s.pulse) * 0.8;
 
@@ -344,7 +345,20 @@ async function build(canvas: HTMLCanvasElement, root: HTMLElement, chapters: HTM
 
   const begin = performance.now();
   let last = begin;
-  let shown = journeyProgress(chapters);
+  let shown = reduced ? stillFor(journeyProgress(chapters)) : journeyProgress(chapters);
+  let fading = 0;
+  if (reduced) canvas.style.transition = "opacity 0.25s ease";
+
+  function step() {
+    const still = stillFor(journeyProgress(chapters));
+    if (still === shown || fading) return;
+    canvas.style.opacity = "0";
+    fading = window.setTimeout(() => {
+      shown = still;
+      fading = 0;
+      canvas.style.opacity = "";
+    }, 260);
+  }
   let frame = 0;
   let onScreen = true;
   let ready = false;
@@ -354,7 +368,8 @@ async function build(canvas: HTMLCanvasElement, root: HTMLElement, chapters: HTM
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     resize();
-    shown += (journeyProgress(chapters) - shown) * (reduced ? 1 : 1 - Math.exp(-dt * 7));
+    if (reduced) step();
+    else shown += (journeyProgress(chapters) - shown) * (1 - Math.exp(-dt * 7));
     lean.x += (pointer.x - lean.x) * (1 - Math.exp(-dt * 3));
     lean.y += (pointer.y - lean.y) * (1 - Math.exp(-dt * 3));
     world.rotation.set(lean.y * 0.035, lean.x * 0.06, 0);
@@ -381,6 +396,7 @@ async function build(canvas: HTMLCanvasElement, root: HTMLElement, chapters: HTM
 
   return () => {
     cancelAnimationFrame(frame);
+    window.clearTimeout(fading);
     observer.disconnect();
     document.removeEventListener("visibilitychange", schedule);
     window.removeEventListener("pointermove", onPointer);

@@ -23,8 +23,8 @@ export function story(p: number): Story {
   return {
     power: 1 - ramp(p, 0.2, 0.28),
     shatter: ramp(p, 0.23, 0.5),
-    typed: ramp(p, 0.53, 0.62),
-    command: ramp(p, 0.5, 0.53) * (1 - ramp(p, 0.68, 0.75)),
+    typed: ramp(p, 0.49, 0.56),
+    command: ramp(p, 0.47, 0.5) * (1 - ramp(p, 0.68, 0.75)),
     pulse: ramp(p, 0.63, 0.73),
     rebuild: ramp(p, 0.65, 0.9),
     sweep: ramp(p, 0.88, 0.98),
@@ -89,6 +89,22 @@ function keyframes(aspect: number, intro: number): [number, Pose][] {
     ...history.map((_, i): [number, Pose] => [2.47 + i * 0.15, front(-layerSpacing * (i + 1))]),
     [3, away({ position: [0, 14, 175 - layerSpacing * history.length + 40], target: [0, -8, -layerSpacing * history.length] })],
   ];
+}
+
+const stills: [from: number, frame: number][] = [
+  [0, 0],
+  [0.22, 0.44],
+  [0.46, 0.6],
+  [0.72, 0.96],
+  [1.12, 1.45],
+  [1.65, 1.85],
+  [2.04, 2.2],
+  [2.45, 2.62],
+  [2.8, 2.95],
+];
+
+export function stillFor(journey: number): number {
+  return stills.reduce((still, [from, frame]) => (from <= journey ? frame : still), 0);
 }
 
 export function cameraAt(p: number, intro: number, aspect: number): Pose {
