@@ -33,8 +33,10 @@ export function Compare() {
             {rows.map(([topic, theirs, ours]) => (
               <tr key={topic}>
                 <th scope="row">{topic}</th>
-                <td>{theirs}</td>
-                <td className={styles.ours}>{ours}</td>
+                <td data-label="tmux-resurrect">{theirs}</td>
+                <td data-label="tmuxresume" className={styles.ours}>
+                  {ours}
+                </td>
               </tr>
             ))}
           </tbody>

@@ -64,3 +64,41 @@
 .move code {
   color: var(--text);
 }
+
+@media (max-width: 40rem) {
+  .scroll table {
+    min-width: 0;
+  }
+
+  .scroll thead {
+    display: none;
+  }
+
+  .scroll tr {
+    display: grid;
+    gap: 0.35rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--panel-edge);
+  }
+
+  .scroll th,
+  .scroll td {
+    width: auto;
+    padding: 0;
+    border: 0;
+  }
+
+  .scroll td.ours {
+    order: -1;
+  }
+
+  .scroll tbody th {
+    order: -2;
+    width: auto;
+  }
+
+  .scroll td::before {
+    content: attr(data-label) ": ";
+    color: var(--text-dim);
+  }
+}
