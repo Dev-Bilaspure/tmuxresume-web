@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Search } from "@/components/docs/Search";
 import { Sidebar } from "@/components/docs/Sidebar";
@@ -10,7 +11,8 @@ export default function DocsLayout({ children }: LayoutProps<"/docs">) {
     <div className={styles.docs}>
       <header className={styles.header}>
         <Link href="/" className={styles.brand}>
-          <span className={styles.mark}>[tmuxresume]</span> docs
+          <Image src="/icon.svg" alt="" width={26} height={26} />
+          tmuxresume <span>docs</span>
         </Link>
         <div className={styles.actions}>
           <Search />
