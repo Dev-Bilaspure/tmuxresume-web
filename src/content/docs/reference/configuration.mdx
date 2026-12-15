@@ -1,0 +1,107 @@
+---
+title: Configuration
+description: Every tmuxresume setting in config.toml, what it does and its default, plus the environment variables that change where data is kept.
+---
+
+tmuxresume works without a config file. When you want to change something, the
+settings live in `~/.config/tmuxresume/config.toml`, or under
+`$XDG_CONFIG_HOME` if you set it.
+
+`tmuxresume init` creates the file with every setting listed, commented out
+with its default, so you can open it and remove the `#` in front of whatever
+you want to change. `tmuxresume track` and `untrack` edit it for you.
+
+The watcher picks up changes without a restart, except to `interval`, which
+takes effect the next time tmux starts.
+
+## The whole file
+
+This is the file `init` writes, from tmuxresume {/* reference:version */}:
+
+{/* reference:template */}
+
+## An example
+
+```toml
+track = ["dev", "web", "work-*"]
+ignore = ["scratch"]
+
+[watch]
+grace = "30s"
+
+[restore]
+on_start = true
+run = ["npm run dev", "make watch"]
+scrollback = 2000
+
+[picker]
+key = "B"
+```
+
+## Sessions
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `track` | `["*"]` | Sessions to record, by name or glob. The default records every session. |
+| `ignore` | `[]` | Sessions never to record, even if `track` matches them. |
+
+Patterns match the whole session name: `*` matches any run of characters and
+`?` a single one, so `work-*` matches `work-api` but not `my-work-api`.
+[Choosing what's recorded](/docs/choosing-sessions) covers `track`, `untrack`
+and `forget`.
+
+## [watch]
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `interval` | `"2s"` | How often the watcher looks for changes. At least `"500ms"`. Takes effect the next time tmux starts. |
+| `grace` | `"15s"` | How long a removal must last before it's saved, so a shutdown closing everything one by one doesn't overwrite your sessions. |
+| `history` | `20` | Recent snapshots to keep, besides the hourly and daily ones. |
+
+Durations are written like `"500ms"`, `"2s"` or `"1m"`.
+[How it works](/docs/how-it-works) explains the grace period, and
+[History and snapshots](/docs/history) what's kept.
+
+## [restore]
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `on_start` | `false` | Bring saved sessions back whenever tmux starts. This also starts the Claude Code, Codex and OpenCode sessions they had open. |
+| `run` | `[]` | Commands to start on restore instead of only typing them, such as `"npm run dev"`. |
+| `scrollback` | `0` | Lines of output each pane brings back; `0` is off. |
+
+Entries in `run` are patterns matched against the whole command line, the same
+way as session names, so `"npm run *"` starts any npm script. Commands not
+listed are typed at the prompt and wait for Enter; see
+[What comes back](/docs/what-comes-back).
+
+Setting `scrollback` above `0` turns on [pane output](/docs/pane-output);
+setting it back to `0` deletes all saved output.
+
+<Warning>
+
+Saved output holds whatever was printed in the pane, passwords and tokens
+included. Leave `scrollback` at `0` if that matters on your machine.
+
+</Warning>
+
+## [picker]
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `key` | `"R"` | <kbd>prefix</kbd> + this key opens the [picker](/docs/picker). `""` binds no key. |
+
+If the key is already bound in your tmux config, tmuxresume leaves your binding
+alone, and `tmuxresume doctor` tells you so.
+
+## Environment variables
+
+| Variable | Effect |
+| --- | --- |
+| `TMUXRESUME_CONFIG` | path to the config file |
+| `TMUXRESUME_HOME` | where snapshots are stored |
+| `XDG_CONFIG_HOME` | the config file goes in `$XDG_CONFIG_HOME/tmuxresume/` |
+| `XDG_STATE_HOME` | snapshots go in `$XDG_STATE_HOME/tmuxresume/` (default `~/.local/state/tmuxresume`) |
+| `CLAUDE_CONFIG_DIR` | where to find Claude Code's data, as for Claude itself |
+| `CODEX_HOME` | where to find Codex's data, as for Codex itself |
+| `NO_COLOR` | turns off colour in tmuxresume's output |

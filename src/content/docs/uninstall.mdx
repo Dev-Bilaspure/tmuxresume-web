@@ -1,0 +1,85 @@
+---
+title: Uninstall
+description: Remove tmuxresume installed with Homebrew, a package, go install or the tmux plugin manager, along with its tmux.conf line, snapshots and settings.
+---
+
+To remove tmuxresume, take the line out of your tmux config, delete its
+snapshots and settings, then uninstall the binary the way you installed it.
+With the tmux plugin manager, removing the plugin does most of this for you.
+
+## Remove the tmux.conf line
+
+Delete the `tmuxresume` line from your tmux config, along with the comment
+`init` put above it:
+
+```tmux
+# tmuxresume: record sessions so they can be restored after a restart
+run-shell -b 'command -v tmuxresume >/dev/null && tmuxresume watch'
+```
+
+The watcher that's already running keeps recording until tmux exits, and
+<kbd>prefix</kbd> + <kbd>R</kbd> stays bound until then. Restart tmux, or stop
+the watcher now, so it doesn't save a fresh snapshot after you delete the old
+ones:
+
+```sh
+pkill -f 'tmuxresume watch'
+```
+
+## Delete snapshots and settings
+
+```sh
+rm -rf ~/.local/state/tmuxresume ~/.config/tmuxresume
+```
+
+The first holds every saved session, its history and any pane output; the
+second holds `config.toml`. If you set `XDG_STATE_HOME`, `XDG_CONFIG_HOME`,
+`TMUXRESUME_HOME` or `TMUXRESUME_CONFIG`, delete those locations instead.
+
+## Uninstall the binary
+
+### Homebrew
+
+```sh
+brew uninstall tmuxresume
+```
+
+This also removes the shell completion Homebrew set up.
+
+### Packages
+
+Remove the package with the tool you installed it with:
+
+```sh
+sudo apt remove tmuxresume    # .deb
+sudo dnf remove tmuxresume    # .rpm
+sudo apk del tmuxresume       # .apk
+```
+
+### go install
+
+Delete the binary from the directory Go installs into, usually `~/go/bin`:
+
+```sh
+rm ~/go/bin/tmuxresume
+```
+
+If you added a [shell completion](/docs/completion) line to your shell's
+startup file, remove it too. The same goes for a binary downloaded from the
+releases page: delete it from wherever you put it.
+
+### tmux plugin manager
+
+Remove the `@plugin` line from your tmux config, instead of a `run-shell` line:
+
+```tmux
+set -g @plugin 'Dev-Bilaspure/tmuxresume'
+```
+
+Then press <kbd>prefix</kbd> + <kbd>alt</kbd> + <kbd>u</kbd>, which deletes the
+plugin and the binary it downloaded. If you added the plugin's `bin` folder to
+your `PATH`, remove that line from your shell's startup file. Delete the
+[snapshots and settings](#delete-snapshots-and-settings) as above.
+
+If tmuxresume was also installed another way, the plugin was using that copy;
+uninstall it as above.

@@ -1,0 +1,203 @@
+---
+title: Troubleshooting
+description: Check your tmuxresume setup with tmuxresume doctor, read what each result means, fix common problems, and report a bug that needs more help.
+---
+
+## Start with tmuxresume doctor
+
+`tmuxresume doctor` checks that everything is wired up: tmux, the watcher, your
+tmux config and your settings. Each line is a check, marked ✓ when it's fine
+and ✗ when it needs your attention. On a working setup it looks like this:
+
+```console
+$ tmuxresume doctor
+✓ tmux       tmux 3.5a
+✓ server     running with 2 sessions (socket "default")
+✓ watcher    recording
+✓ tmux.conf  ~/.tmux.conf starts the watcher
+✓ claude     2 running sessions found in ~/.claude
+✓ config     ~/.config/tmuxresume/config.toml
+✓ tracking   all sessions
+✓ restore    by hand with `tmuxresume resume` (set on_start under [restore] to automate)
+✓ scrollback off (set scrollback under [restore] to bring pane output back)
+✓ picker     prefix + R
+✓ state      ~/.local/state/tmuxresume/default
+```
+
+It checks the tmux server for the socket you're in, or the default one outside
+tmux. Pass `-L` or `-S` to check another, as you would to tmux. The `watcher`
+line only appears while a tmux server is running, and the `picker` line only
+while a watcher is.
+
+### What each check means
+
+| Check | Result | What it means |
+| --- | --- | --- |
+| `tmux` | ✓ the tmux version | tmux is installed. |
+| | ✗ `not found in PATH` | Install tmux 3.0 or newer, or put it on your `PATH`. |
+| `server` | ✓ `running with N sessions` | A tmux server is running on this socket. |
+| | ✓ `not running` | No tmux server on this socket. That's fine; the watcher starts with tmux. |
+| | ✗ an error | tmux didn't answer as expected; the error says why. |
+| `watcher` | ✓ `recording` | The watcher is recording this server with the same version you're running. |
+| | ✓ `recording with …; it switches to … by itself` | You updated tmuxresume and the watcher hasn't switched yet. It will, without a restart. |
+| | ✗ `recording with an older tmuxresume; restart tmux to switch to …` | See [An older watcher is still recording](#an-older-watcher-is-still-recording). |
+| | ✗ `not running; tmux may not find tmuxresume on its PATH (try: tmux run 'command -v tmuxresume')` | Your tmux config starts the watcher, but it isn't running. See [tmux can't find tmuxresume](#tmux-cant-find-tmuxresume). |
+| | ✗ ``not running; run `tmuxresume init` `` | Nothing starts the watcher. Run `tmuxresume init`. |
+| `tmux.conf` | ✓ `starts the watcher` or `loads the tmuxresume plugin` | Your tmux config starts the watcher, with the `run-shell` line or the TPM plugin. |
+| | ✗ ``doesn't start the watcher; run `tmuxresume init` `` | Run `tmuxresume init` to add the line. |
+| | ✗ ``has an outdated tmuxresume line; run `tmuxresume init` to update it`` | Run `tmuxresume init`; it asks before replacing the line. |
+| `claude` | ✓ `N running sessions found in ~/.claude` | How many running Claude Code sessions tmuxresume can see. |
+| | ✗ an error | Looking for Claude Code's running sessions failed; the error says why. |
+| `config` | ✓ the path to your config file | Your settings are read from there. |
+| | ✓ `using defaults` | There's no config file, which is fine. `tmuxresume init` writes one with every setting listed. |
+| `tracking` | ✓ `all sessions`, or a list | Which sessions are recorded. See [Choosing what to record](/docs/choosing-sessions). |
+| `restore` | ✓ `sessions come back when tmux starts` | [Restore on start](/docs/after-a-reboot) is on. |
+| | ✓ ``by hand with `tmuxresume resume` `` | Restore on start is off, the default. |
+| | ✗ `… but tmux-continuum's @continuum-restore is on too; turn one off` | See [tmux-continuum also restores on start](#tmux-continuum-also-restores-on-start). |
+| `scrollback` | ✓ `the last N lines of each pane come back`, or `off` | Whether [pane output](/docs/pane-output) is saved. |
+| `picker` | ✓ `prefix + R` | The picker opens with that key. |
+| | ✓ `no key (set key under [picker])` | You set `key = ""`; open the picker by running `tmuxresume`. |
+| | ✓ `needs tmux 3.2 or newer for popups` | See [The picker doesn't open](#the-picker-doesnt-open). |
+| | ✗ `prefix + R is bound to something else; choose another key under [picker]` | See [The picker key is already bound](#the-picker-key-is-already-bound). |
+| | ✗ `prefix + R is free but not bound; the watcher binds it when it starts` | The binding was removed after the watcher started. It's bound again the next time tmux starts. |
+| `state` | ✓ a path | Where this socket's snapshots and the watcher's log are kept. |
+
+<Note>
+
+`doctor` reads the tmux config tmux loads first: `~/.tmux.conf`, or else
+`$XDG_CONFIG_HOME/tmux/tmux.conf` or `~/.config/tmux/tmux.conf`. If the
+tmuxresume line is in a file that config sources, the `tmux.conf` check can't
+see it. Go by the `watcher` line instead.
+
+</Note>
+
+### The watcher's log
+
+The watcher writes what it does, and anything that went wrong, to `watch.log`
+in the directory on the `state` line, by default
+`~/.local/state/tmuxresume/default/watch.log`. The folder is named after the
+tmux socket. With the TPM plugin, what the plugin did is in
+`~/.tmux/plugins/tmuxresume/plugin.log`.
+
+## Common problems
+
+### The picker key is already bound
+
+If <kbd>R</kbd> is already bound in your tmux config, tmuxresume leaves it
+alone, so the picker has no key. `doctor` reports it on the `picker` line, and
+`tmuxresume init` offers a free key instead.
+
+To choose one yourself, set `key` under `[picker]` in
+`~/.config/tmuxresume/config.toml`:
+
+```toml
+[picker]
+key = "B"
+```
+
+The watcher picks up the change without a restart. Set `key = ""` for no key
+at all; running `tmuxresume` in a terminal shows the same list. See
+[The picker](/docs/picker).
+
+### An older watcher is still recording
+
+`doctor` shows ✗ `recording with an older tmuxresume; restart tmux to switch to …`
+when the watcher was started by a release too old to report its version, so
+tmuxresume can't tell whether it will switch to the new binary by itself.
+
+Restart tmux to switch to the version you installed. Your sessions are saved,
+so you can bring them back
+afterwards with `tmuxresume resume` or the picker. A recent change you want to
+be sure of, such as a window you closed a moment ago, can be saved first with
+`tmuxresume save`.
+
+### tmux-continuum also restores on start
+
+If you turned on tmuxresume's [restore on start](/docs/after-a-reboot) and
+tmux-continuum's `@continuum-restore` is on too, both rebuild your sessions
+when tmux starts. `doctor` shows ✗ on the `restore` line, and `init` warns:
+"Turn off tmux-continuum's @continuum-restore, or both will rebuild your
+sessions when tmux starts."
+
+Turn one of them off. To keep tmuxresume's, remove the `@continuum-restore`
+line from your tmux config, or set it to `off`:
+
+```tmux
+set -g @continuum-restore 'off'
+```
+
+To keep continuum's instead, set `on_start = false` under `[restore]`. See
+[Moving from tmux-resurrect](/docs/tmux-resurrect).
+
+### tmux can't find tmuxresume
+
+The `run-shell` line looks `tmuxresume` up on the `PATH` tmux has, which is the
+one tmux was started with. If it isn't there, the line does nothing, and
+`doctor` shows ✗ `not running; tmux may not find tmuxresume on its PATH`.
+`tmuxresume init` warns about this too:
+
+```console
+warning: tmuxresume is not on your PATH, so tmux won't be able to start it. Put it in a directory on your PATH.
+```
+
+To check what tmux sees, run:
+
+```sh
+tmux run 'command -v tmuxresume'
+```
+
+If it prints nothing, add the directory tmuxresume is in to your `PATH` in your
+shell's startup file. With `go install` that's usually `~/go/bin`. Then restart
+tmux from a shell that has the new `PATH`, and run `tmuxresume doctor` again.
+
+The TPM plugin runs its own copy by its full path, so this doesn't apply to it.
+If you installed with TPM and the watcher isn't running, look in
+`~/.tmux/plugins/tmuxresume/plugin.log`.
+
+### A conversation comes back in the agent's own picker
+
+When tmuxresume can't tell which conversation a pane had, or the conversation
+has since been deleted, it opens the agent's own picker instead of guessing.
+`tmuxresume resume` prints a warning when the conversation no longer exists.
+
+- **Claude Code** opens `claude --resume` without an id when the conversation's
+  transcript is gone or the pane's conversation wasn't known.
+- **Codex** opens `codex resume`, which lists the threads in that directory.
+  This happens when the thread was deleted, or when tmuxresume couldn't match
+  the pane to a thread, because terminal titles are turned off in Codex or two
+  threads share a name.
+- **OpenCode** comes back as plain `opencode` when its session can't be told
+  apart or has been deleted. `/sessions` lists them.
+
+Pick the conversation from the list. See [Coding agents](/docs/agents) for how
+each agent is matched.
+
+### The picker doesn't open
+
+The popup picker needs tmux 3.2 or newer. On older versions, <kbd>prefix</kbd> +
+<kbd>R</kbd> isn't bound, `doctor` shows `needs tmux 3.2 or newer for popups` on
+the `picker` line, and `init` says so. Run `tmuxresume` in a terminal instead:
+it shows the same list on any version.
+
+### The config file has a mistake
+
+If `~/.config/tmuxresume/config.toml` can't be read, every command stops with
+an error that names the file and the problem, for example that
+`watch.interval must be at least 500ms`. Fix the line it names. A watcher
+that's already running ignores a config file it can't read and keeps the
+settings it had.
+
+## Reporting a bug
+
+If something didn't save or come back the way you expected,
+[open an issue](https://github.com/Dev-Bilaspure/tmuxresume/issues/new/choose)
+with the bug form. Include:
+
+- the output of `tmuxresume doctor`
+- `tmuxresume --version`, `tmux -V` and your OS
+- what you expected to come back, and what did
+- anything relevant from the watcher's log
+
+Snapshots, pane output and the log can contain paths, commands and anything a
+pane printed. Look through what you paste and leave out anything private. For
+a security problem, don't open an issue; see [Contributing](/docs/contributing#security-problems).

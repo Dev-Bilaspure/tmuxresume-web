@@ -1,0 +1,73 @@
+---
+title: FAQ
+description: Short answers about what tmuxresume runs after a reboot, where your data lives, tmux versions, servers, SSH, Windows and tmux-resurrect.
+---
+
+### Will it run my commands after a reboot?
+
+Only viewers such as vim, less and `tail -f`, and only without options that
+run commands. Everything else is typed at the prompt and waits for you to press
+Enter, unless you list it under `run` in the config. See
+[What comes back](/docs/what-comes-back).
+
+### Where is my data, and who can read it?
+
+On your machine, in `~/.local/state/tmuxresume`, readable only by you.
+tmuxresume itself makes no network connections at all: it runs tmux and reads
+and writes files on disk. Pane output is saved only if you turn it on.
+
+Two things around it do use the network. Installing or updating downloads the
+binary from GitHub, whether through the TPM plugin, Homebrew or a release
+package. And the coding agents it resumes, such as Claude Code, connect to
+their own services as they always do; tmuxresume only starts them again. See
+[Where snapshots live](/docs/how-it-works#where-snapshots-live).
+
+### Will it slow tmux down?
+
+The watcher looks at tmux every two seconds and only writes when something
+changed. Pane output, when it's on, is read only from panes that printed
+something. See [How it works](/docs/how-it-works).
+
+### Can I keep tmux-resurrect installed?
+
+Yes. They don't share files. If you use continuum's restore on start and turn
+on tmuxresume's too, turn one of them off. See
+[Moving from tmux-resurrect](/docs/tmux-resurrect).
+
+### Does it work on servers and over SSH?
+
+Yes. It runs wherever tmux runs, including a remote machine you SSH into, and
+needs nothing but tmux.
+
+### Which tmux versions?
+
+3.0 or newer, and 3.2 or newer for the popup picker. CI tests every change on
+Ubuntu 22.04, whose tmux is 3.2, and on the latest Ubuntu and macOS with
+whatever tmux they ship.
+
+### Windows?
+
+Use it inside WSL. tmux itself doesn't run natively on Windows.
+
+### Does it work with more than one tmux server?
+
+Yes. Each tmux socket gets its own watcher and its own directory of snapshots,
+so servers started with `tmux -L work` or `tmux -S` are recorded separately.
+Inside tmux, commands use the server they run in; from outside, pass `-L` or
+`-S` as you would to tmux. See
+[Where snapshots live](/docs/how-it-works#where-snapshots-live).
+
+### I closed a window on purpose. Will it come back after a reboot?
+
+Only if the machine went down within 15 seconds of closing it. tmuxresume holds
+back removals for that long so that a shutdown can't overwrite your sessions;
+after that, the closed window is gone from the snapshot. To save a close
+straight away, run `tmuxresume save`. See
+[Why a shutdown never overwrites your sessions](/docs/how-it-works#why-a-shutdown-never-overwrites-your-sessions).
+
+### Can I record only some sessions?
+
+Yes. `tmuxresume track dev web` records only those sessions, and
+`tmuxresume untrack scratch` stops recording one. Both edit `track` and
+`ignore` in the config, which also take globs. See
+[Choosing what to record](/docs/choosing-sessions).

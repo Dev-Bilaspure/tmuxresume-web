@@ -1,0 +1,56 @@
+---
+title: Commands
+description: Every tmuxresume command and flag, from resume, reopen and history to track, import and doctor, with the help text each one prints.
+---
+
+Every command is `tmuxresume <command>`. Run `tmuxresume <command> --help` for
+the same text as below. This page is generated from tmuxresume
+{/* reference:version */}, the latest release.
+
+## At a glance
+
+| Command | What it does |
+| --- | --- |
+| `tmuxresume` | pick a session to resume, or something closed to reopen ([the picker](/docs/picker)) |
+| `tmuxresume ls` | list saved sessions |
+| `tmuxresume show web` | what's in a saved session |
+| `tmuxresume resume web` | rebuild it and attach, or just attach if it's running |
+| `tmuxresume resume --all` | rebuild every saved session in the background |
+| `tmuxresume reopen` | bring back a window or pane you closed ([reopening](/docs/reopen)) |
+| `tmuxresume history web` | older snapshots, with the time each was saved ([history](/docs/history)) |
+| `tmuxresume resume web --snapshot <id> --as web-old` | rebuild an older snapshot under another name |
+| `tmuxresume save` | save right now instead of waiting for the watcher |
+| `tmuxresume forget scratch` | delete a saved session and its history |
+| `tmuxresume track dev web` | record only these sessions ([choosing what's recorded](/docs/choosing-sessions)) |
+| `tmuxresume untrack scratch` | stop recording a session |
+| `tmuxresume import` | bring in the sessions tmux-resurrect saved ([moving from tmux-resurrect](/docs/tmux-resurrect)) |
+| `tmuxresume init` | start recording: add the watcher to tmux.conf and start it ([first run](/docs/first-run)) |
+| `tmuxresume doctor` | check that everything is wired up ([troubleshooting](/docs/troubleshooting)) |
+| `tmuxresume completion zsh` | print the completion script for a shell ([shell completion](/docs/completion)) |
+
+`resume` also takes `--create`, which starts an empty session when nothing is
+saved under that name, so `tmuxresume resume dev --create` works as a daily
+entry point; `-d` to skip attaching; and `--dry-run` to print the tmux commands
+instead of running them. `resume` can also be typed as `r` or `restore`.
+
+## Another tmux server
+
+tmuxresume works with the tmux server your shell is attached to, or the default
+one. To point it at another server, use the same flags as tmux itself; every
+command takes them:
+
+```sh
+tmuxresume -L work ls
+tmuxresume -S /tmp/tmux-1000/custom resume web
+```
+
+Each tmux server is recorded separately, so sessions saved from one server
+don't mix with another's.
+
+## tmuxresume
+
+{/* reference:root */}
+
+## Every command
+
+{/* reference:commands */}
