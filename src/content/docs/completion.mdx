@@ -1,0 +1,69 @@
+---
+title: Shell completion
+description: Set up Tab completion for tmuxresume in bash, zsh or fish, which completes commands, flags, saved and running sessions, snapshots and tmux sockets.
+---
+
+Tab completes commands, flags, saved and running sessions, snapshots and tmux
+sockets, with a short description of each.
+
+## Setting it up
+
+Homebrew and the Linux packages (`.deb`, `.rpm` and `.apk`) set it up for bash,
+zsh and fish, so there's nothing to do. Open a new shell after installing.
+
+With `go install` or a downloaded binary, add the line for your shell:
+
+```sh
+source <(tmuxresume completion zsh)    # ~/.zshrc, after compinit
+source <(tmuxresume completion bash)   # ~/.bashrc
+tmuxresume completion fish | source    # ~/.config/fish/config.fish
+```
+
+Then open a new shell.
+
+- **zsh**: the line has to come after `compinit` runs. If your `~/.zshrc`
+  doesn't enable completion at all, add `autoload -U compinit; compinit` above
+  it.
+- **bash**: completion needs the `bash-completion` package. If Tab does nothing,
+  install it with your system's package manager.
+- **fish**: instead of the line in `config.fish`, you can write the script once
+  to fish's completions folder:
+
+  ```sh
+  tmuxresume completion fish > ~/.config/fish/completions/tmuxresume.fish
+  ```
+
+The release archives also include the generated scripts, in their `completions`
+folder.
+
+## What it completes
+
+| After | Tab offers |
+| --- | --- |
+| `tmuxresume` | commands |
+| `resume`, `show`, `history`, `forget` | saved sessions |
+| `save`, `track` | running sessions |
+| `untrack` | running and saved sessions |
+| `--snapshot` | the session's older snapshots, newest first |
+| `-L`, `--socket-name` | the tmux servers running as you |
+
+Each suggestion comes with a description, where your shell shows them:
+
+- A saved session shows its windows and coding agents and when it was saved, as
+  in `3 windows, 2 agents, saved 3h ago`, followed by `running` or
+  `saved (name in use)` when that applies.
+- A running session shows its windows, as in `2 windows, running`, followed by
+  `not tracked` if tmuxresume isn't [recording](/docs/choosing-sessions) it.
+- A snapshot shows when it was saved and what it held, as in
+  `Dec 15 at 09:12:40, 3 windows, 4 panes, 2 agents`. Its id is what you pass
+  to `--snapshot`; see [History](/docs/history).
+
+A session name you've already typed isn't offered again, so
+`tmuxresume forget old-1 <Tab>` offers only the others.
+
+Completion asks the tmux server named with `-L` or `-S`, if you gave one,
+otherwise the one you're in or the default. It gives up on a server that doesn't
+answer within two seconds, so a hung tmux can't leave your prompt stuck.
+
+To leave the descriptions out, generate the script with `--no-descriptions`, as
+in `tmuxresume completion zsh --no-descriptions`.

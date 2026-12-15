@@ -1,0 +1,61 @@
+---
+title: Introduction
+description: tmuxresume records your tmux sessions as you work and rebuilds them after a reboot, including the Claude Code, Codex and OpenCode conversations running in them.
+---
+
+You reboot, open tmux, and it has forgotten everything: the windows you
+arranged, the directory each pane was in, the dev server you were watching, the
+Claude conversation you were halfway through. tmuxresume keeps a running record
+of every session and brings it back as it was, without you having to remember
+to save.
+
+```console
+$ tmuxresume ls
+NAME  WINDOWS  PANES  AGENTS  SAVED   STATUS
+dev   4        5      2       3h ago  saved
+web   3        4      2       3h ago  saved
+
+$ tmuxresume resume web
+```
+
+## What you get
+
+- **Nothing to remember.** A small watcher inside tmux saves each session within
+  seconds of any change. No save key, no timer.
+- **Survives the shutdown itself.** Shutting down closes windows one by one, and
+  tmuxresume doesn't mistake that for your layout, so the last real state is the
+  one that comes back. [How that works](/docs/how-it-works).
+- **Your AI conversations come back.** Claude Code, Codex and OpenCode panes
+  reopen on the exact conversation they had open, with flags like `--model`
+  kept. [Coding agents](/docs/agents).
+- **One session or all of them.** Resume a session by name, pick from a popup
+  inside tmux, or have everything rebuilt as soon as tmux starts.
+  [After a reboot](/docs/after-a-reboot).
+- **Undo a close.** Closed the wrong window or pane? Bring it back where it was.
+  [Reopening what you closed](/docs/reopen).
+- **The output, if you want it.** Optionally, panes come back showing what they
+  showed: the failing test, the stack trace, where the log stopped.
+  [Pane output](/docs/pane-output).
+- **Careful with commands.** Viewers such as vim, less and `tail -f` start
+  again. Anything else, like `npm run dev` or `ssh`, is typed at the prompt but
+  never run behind your back. [What comes back](/docs/what-comes-back).
+- **Everything stays on your machine.** tmuxresume never connects to the
+  network: no telemetry, no update checks, no account. Sessions are plain files
+  in `~/.local/state/tmuxresume`, readable only by you.
+- **Moving from tmux-resurrect** takes one command, `tmuxresume import`.
+  [Moving from tmux-resurrect](/docs/tmux-resurrect).
+
+## Requirements
+
+A single binary for macOS, Linux and FreeBSD, with tmux 3.0 or newer. The popup
+picker needs tmux 3.2 or newer; everything else works from 3.0. On Windows, use
+it inside WSL.
+
+## Start here
+
+1. [Install](/docs/install) tmuxresume with Homebrew, the tmux plugin manager, a
+   package or `go install`.
+2. Run [`tmuxresume init`](/docs/first-run) once. It adds one line to your tmux
+   config and starts recording.
+3. Work as usual. After your next reboot, read
+   [After a reboot](/docs/after-a-reboot).

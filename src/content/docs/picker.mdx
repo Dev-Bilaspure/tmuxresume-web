@@ -1,0 +1,128 @@
+---
+title: The picker
+description: The tmuxresume picker lists your saved sessions and recently closed windows and panes, in a tmux popup or a terminal, so you can resume, reopen or forget them.
+---
+
+The picker is a list of your saved sessions, with the windows and panes you
+closed recently below them. Pick one and press Enter to bring it back.
+
+## Opening it
+
+Inside tmux, press <kbd>prefix</kbd> + <kbd>R</kbd> to open it in a popup sized
+to fit the list. In a terminal, inside tmux or not, run:
+
+```sh
+tmuxresume
+```
+
+`tmuxresume resume` without a session name opens it too. Popups need tmux 3.2
+or newer; running `tmuxresume` in a terminal shows the same list on any
+version.
+
+## What it lists
+
+```console
+$ tmuxresume
+ Resume which session?
+  api  2 windows            2d ago  saved
+  dev  4 windows, 2 agents  3h ago  running
+
+ Closed recently
+  dev  pane in code  claude: auth-service  just now
+  dev  window logs   2 panes               12m ago
+ ↑↓ move  enter select  x forget  esc cancel
+```
+
+Each saved session shows its windows, its coding agents, when it was last saved,
+and its status, the same as in `tmuxresume ls`:
+
+| Status | Meaning |
+| --- | --- |
+| `saved` | not running; Enter rebuilds it |
+| `running` | running; Enter switches to it |
+| `saved (name in use)` | a new session has taken its name; see [After a reboot](/docs/after-a-reboot#when-a-new-session-took-the-name) |
+
+Below them, under "Closed recently", are the windows and panes you closed in
+running sessions, newest first, up to ten of them. Each shows the session, the
+window it was in, what was running, and when. Choosing one puts it back where
+it was; see [Reopening what you closed](/docs/reopen). If nothing is saved yet
+but you've closed something, the list asks `Reopen which?` and shows only those.
+
+If there's nothing to list at all, the popup doesn't open, and tmux shows
+`tmuxresume: no saved sessions yet` instead. In a terminal, `tmuxresume` prints
+`No saved sessions yet.`
+
+## Keys
+
+| Key | Action |
+| --- | --- |
+| <kbd>↑</kbd> / <kbd>↓</kbd>, <kbd>k</kbd> / <kbd>j</kbd>, <kbd>Ctrl</kbd> + <kbd>P</kbd> / <kbd>Ctrl</kbd> + <kbd>N</kbd> | move up and down |
+| <kbd>Enter</kbd> | switch to a running session, rebuild a saved one, or reopen what you closed |
+| <kbd>x</kbd> | forget the saved session under the cursor |
+| <kbd>Esc</kbd>, <kbd>q</kbd>, <kbd>Ctrl</kbd> + <kbd>C</kbd> | close the picker |
+
+When the list is longer than the popup or terminal, it scrolls, and the bottom
+line shows your position, such as `3/12`.
+
+Enter on a saved session rebuilds it and attaches you to it, as
+[`tmuxresume resume`](/docs/after-a-reboot) does. If the resume fails, the popup
+stays open so you can read the error.
+
+## Forgetting a saved session
+
+To tidy up, press <kbd>x</kbd> on a saved session that isn't running and confirm
+with <kbd>y</kbd> to forget it. The question appears at the bottom of the list:
+
+```console
+Forget api and its history?  y/n
+```
+
+Any key other than <kbd>y</kbd> keeps it. Forgetting deletes the saved session
+and its older snapshots, the same as
+[`tmuxresume forget`](/docs/choosing-sessions#deleting-a-saved-session).
+
+The bottom line offers <kbd>x</kbd> only on rows where it works:
+
+- **A running session** can't be forgotten while tmuxresume is recording it,
+  since the watcher would only save it again. Pressing <kbd>x</kbd> says
+  `dev is running; close it in tmux first`. A running session you've
+  [untracked](/docs/choosing-sessions) can be forgotten.
+- **A session marked `saved (name in use)`** asks
+  `Forget the saved web? The running one stays.  y/n`, and leaves the new
+  session alone.
+- **Closed windows and panes** can't be forgotten.
+
+If the session was saved again after you opened the picker, it isn't forgotten,
+and the picker says so; open it again to see the latest.
+
+## Choosing another key
+
+The key is set under `[picker]` in your
+[config](/docs/reference/configuration):
+
+```toml
+[picker]
+key = "R"   # prefix + key opens the picker; "" for none
+```
+
+The watcher binds the key when it starts, and picks up a change to it without a
+restart.
+
+If `R` is already bound in your config, tmuxresume leaves it alone and the
+picker has no key. `tmuxresume init` notices and offers a free key instead, and
+`tmuxresume doctor` tells you when this happens:
+
+```console
+✗ picker     prefix + R is bound to something else; choose another key under [picker]
+```
+
+Set `key` to another letter to fix it, or to `""` if you'd rather open the
+picker only by running `tmuxresume`.
+
+## Without popups
+
+On tmux older than 3.2, which has no popups, no key is bound. Run `tmuxresume`
+in a terminal instead; the list and keys are the same.
+
+When `tmuxresume` isn't run from a terminal, for example in a pipe, it prints
+the same table as `tmuxresume ls` instead of the picker.

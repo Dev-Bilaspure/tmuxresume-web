@@ -1,0 +1,197 @@
+---
+title: After a reboot
+description: Bring tmux sessions back after a reboot with the picker, resume by name, or restore on start, plus the flags resume takes and what happens when a name is taken.
+---
+
+Start tmux and either:
+
+- run `tmuxresume`, or press <kbd>prefix</kbd> + <kbd>R</kbd> inside tmux, and
+  pick a session from the list; or
+- run `tmuxresume resume web` to bring back one session by name; or
+- turn on **restore on start** (`init` asks, or set `on_start = true` under
+  `[restore]`), and every saved session is rebuilt in the background as soon as
+  tmux starts.
+
+To see what's saved first, run `tmuxresume ls`:
+
+```console
+$ tmuxresume ls
+NAME  WINDOWS  PANES  AGENTS  SAVED   STATUS
+dev   4        5      2       3h ago  saved
+web   3        4      2       3h ago  saved
+```
+
+[What comes back](/docs/what-comes-back) describes how each pane is rebuilt.
+
+## Pick from a list
+
+`tmuxresume` on its own, in a terminal, lists your saved sessions. Inside tmux,
+<kbd>prefix</kbd> + <kbd>R</kbd> shows the same list in a popup. Move to a
+session and press Enter: a running session is switched to, and a saved one is
+rebuilt and attached. Below the sessions are the windows and panes you closed
+recently, which you can [reopen](/docs/reopen) from the same list.
+[The picker](/docs/picker) has the details.
+
+## Resume one session by name
+
+```sh
+tmuxresume resume web
+```
+
+This rebuilds `web` and attaches to it. If `web` is already running, it just
+attaches. Inside tmux, it switches your current client to the session instead.
+Without a name, `tmuxresume resume` opens the picker. `r` and `restore` work as
+short names for `resume`.
+
+If nothing is saved under that name, you'll see:
+
+```console
+tmuxresume: no saved session named "web" (see tmuxresume ls)
+```
+
+Resuming also starts the watcher if it isn't running yet, so the rebuilt session
+is recorded from then on.
+
+### Flags
+
+| Flag | Effect |
+| --- | --- |
+| `--create` | start an empty session when nothing is saved under that name |
+| `-d`, `--detached` | rebuild without attaching |
+| `--dry-run` | print the tmux commands instead of running them |
+| `--all` | rebuild every saved session that isn't running, without attaching |
+| `--snapshot <id>` | rebuild from an older snapshot |
+| `--as <name>` | rebuild under a different session name |
+
+**`--create`** makes `resume` work whether or not the session was saved. With a
+saved `dev`, it rebuilds it; with `dev` running, it attaches; with neither, it
+starts an empty `dev`. That makes `tmuxresume resume dev --create` a daily entry
+point, for example as the command your terminal runs when it opens. If two
+terminals run it at once, the second prints
+`Waiting for another tmuxresume to finish restoring dev...` and then attaches to
+the session the first one built.
+
+**`-d`** rebuilds the session and leaves you where you are, printing how to
+attach:
+
+```console
+$ tmuxresume resume web -d
+web is ready. Attach with: tmux attach -t web
+```
+
+You get the same message when `resume` isn't run from a terminal, such as from
+a script.
+
+**`--dry-run`** prints every tmux command the rebuild would run, one per line,
+and runs none of them. Use it to see what a resume would do before doing it.
+
+**`--all`** rebuilds every saved session that isn't already running, in the
+background, and prints the attach line for each. It skips sessions you've
+[untracked](/docs/choosing-sessions). If everything is already running, it says
+`Nothing to resume: every saved session is already running.` If one session
+fails, the others are still rebuilt. `--all` takes no session name and can't be
+combined with `--create`, `--snapshot` or `--as`.
+
+**`--snapshot`** and **`--as`** bring back an older version of a session,
+usually under another name so it sits beside the current one:
+
+```sh
+tmuxresume resume web --snapshot <id> --as web-old
+```
+
+`tmuxresume history web` lists the older snapshots of `web` with the time each
+was saved; [History](/docs/history) covers them in full.
+
+## Restore on start
+
+Restore on start rebuilds every saved session as soon as tmux starts, without
+you running anything. Turn it on when `init` asks, or in your
+[config](/docs/reference/configuration):
+
+```toml
+[restore]
+on_start = true
+```
+
+<Note>
+
+Restore on start is off by default: when it's on, starting tmux also starts
+every Claude Code, Codex and OpenCode session you had open, before you've asked
+for anything.
+
+</Note>
+
+The watcher does the work when tmux starts, so it needs the line `init` added
+to your tmux config, or the plugin. It rebuilds each saved session that isn't
+already running, in the background, and leaves out sessions you've
+[untracked](/docs/choosing-sessions). The coding agents in a session are started
+a second apart rather than all at once.
+
+It happens once per tmux server, right after the server starts. If you close a
+restored session, it isn't rebuilt again until tmux next starts; bring it back
+with `tmuxresume resume` instead. Turning the setting on while tmux is running
+takes effect the next time tmux starts.
+
+### The session you started tmux with
+
+Starting tmux with `tmux` or `tmux new` creates a session, and restore on start
+decides what to do with it:
+
+- If you started plain `tmux`, you're moved to the session you saved most
+  recently and the empty one is closed.
+- If you started `tmux new -s web` and `web` is saved, that empty `web` becomes
+  the saved one.
+- A session you've already started using is never touched.
+
+"Empty" means it's the only session and still a single pane at a shell prompt.
+If you start using it while the saved `web` is being rebuilt, it's kept, renamed
+to `web-replaced`, and the saved `web` sits beside it.
+
+### Where to look
+
+The watcher writes what it did to `watch.log` in its state directory, by default
+`~/.local/state/tmuxresume/default/watch.log` for the default tmux socket. Each
+session it rebuilt appears as a `restored web` line, and anything that went
+wrong as a warning.
+
+### tmux-continuum
+
+If you use [tmux-continuum](https://github.com/tmux-plugins/tmux-continuum)'s
+`@continuum-restore`, turn it off when you turn restore on start on, so the two
+don't both rebuild your sessions. `tmuxresume init` and `tmuxresume doctor` both
+warn when both are on. See [Moving from tmux-resurrect](/docs/tmux-resurrect).
+
+## When a new session took the name
+
+A new session can also take a saved session's name, say when `tmux new -s web`
+is muscle memory after a reboot. tmuxresume knows it isn't the session it saved,
+so the saved one stays until the new session outgrows it: once the new `web` has
+at least as many panes and running programs, it's saved in the old one's place.
+Until then, `ls` shows the saved one as `saved (name in use)`:
+
+```console
+$ tmuxresume ls
+NAME  WINDOWS  PANES  AGENTS  SAVED   STATUS
+web   3        4      2       9h ago  saved (name in use)
+```
+
+`tmuxresume resume web` offers to swap the new session for the saved one:
+
+```console
+$ tmuxresume resume web
+The running web is a new session with 1 window, not the saved one with 3 windows from 9h ago. Replace it? [y/N]
+```
+
+Answer `y` and the saved `web` is rebuilt, you're moved to it, and the new
+session is closed, along with anything running in it. Answer `n`, or press
+Enter, and you're attached to the new session as it is.
+
+When `resume` isn't run from a terminal, it doesn't ask. It warns instead and
+leaves the new session alone:
+
+```console
+warning: the running web is a new session, not the saved one; run `tmuxresume resume web` in a terminal to replace it
+```
+
+To keep both, rebuild the saved one under another name with
+`tmuxresume resume web --as web-saved`.

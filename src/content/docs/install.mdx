@@ -1,0 +1,97 @@
+---
+title: Install
+description: Install tmuxresume with Homebrew, the tmux plugin manager, a .deb, .rpm or .apk package, or go install, then run tmuxresume init.
+---
+
+tmuxresume is a single binary for macOS, Linux and FreeBSD. It needs tmux 3.0 or
+newer, and nothing else.
+
+## Homebrew
+
+On macOS and Linux:
+
+```sh
+brew install Dev-Bilaspure/tap/tmuxresume
+tmuxresume init
+```
+
+Homebrew also sets up [shell completion](/docs/completion) for bash, zsh and
+fish.
+
+## tmux plugin manager
+
+With the [tmux plugin manager](https://github.com/tmux-plugins/tpm) (TPM), add
+this line to your tmux config and press <kbd>prefix</kbd> + <kbd>I</kbd>:
+
+```tmux
+set -g @plugin 'Dev-Bilaspure/tmuxresume'
+```
+
+The plugin downloads the release for your system into its own folder, checks it
+against the release's checksums, and starts recording. It needs no `run-shell`
+line and no `init`, and <kbd>prefix</kbd> + <kbd>U</kbd> updates it along with
+the plugin. If tmuxresume is already installed another way, the plugin uses
+that one.
+
+To run `tmuxresume` in your shell as well, add the plugin's folder to your
+`PATH`:
+
+```sh
+export PATH="$HOME/.tmux/plugins/tmuxresume/bin:$PATH"
+```
+
+`tmuxresume init` then still offers [restore on start](/docs/after-a-reboot)
+and [pane output](/docs/pane-output), without touching your tmux config. What
+the plugin did is kept in `~/.tmux/plugins/tmuxresume/plugin.log`.
+
+## Packages and binaries
+
+The [releases page](https://github.com/Dev-Bilaspure/tmuxresume/releases) has a
+binary for each system, and `.deb`, `.rpm` and `.apk` packages for Linux. The
+packages also set up shell completion. Install one, then run `tmuxresume init`:
+
+```sh
+sudo apt install ./tmuxresume_*_linux_amd64.deb
+tmuxresume init
+```
+
+## Go
+
+To build the latest release from source:
+
+```sh
+go install github.com/Dev-Bilaspure/tmuxresume/cmd/tmuxresume@latest
+tmuxresume init
+```
+
+Make sure the directory Go installs into, usually `~/go/bin`, is on your
+`PATH`, so tmux can start it. Then add [shell completion](/docs/completion) for
+your shell.
+
+## The line init adds
+
+`tmuxresume init` asks before adding one line to your tmux config, which starts
+the watcher whenever tmux starts:
+
+```tmux
+run-shell -b 'command -v tmuxresume >/dev/null && tmuxresume watch'
+```
+
+It has no machine-specific paths, so it's safe in a dotfiles repo shared
+between machines; where tmuxresume isn't installed it does nothing. There's no
+config file to write first. [First run](/docs/first-run) walks through
+everything else `init` offers.
+
+## Updating
+
+Update the way you installed: `brew upgrade tmuxresume` (run `brew update`
+first if it says you're up to date), <kbd>prefix</kbd> + <kbd>U</kbd> with TPM,
+a newer package, or `go install` again.
+
+You don't need to restart tmux afterwards. The watcher notices when the
+`tmuxresume` binary has changed and switches to the new version by itself.
+`tmuxresume doctor` shows which version is recording.
+
+## Uninstall
+
+See [Uninstall](/docs/uninstall).
