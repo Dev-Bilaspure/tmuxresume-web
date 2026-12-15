@@ -111,7 +111,16 @@ export function Journey({ children }: { children: ReactNode }) {
         const sections = [...journey.querySelectorAll<HTMLElement>("[data-chapter]")];
         stop = mountStage(canvas.current, journey, sections, () => setReady(true));
       });
-    const idle = window.requestIdleCallback?.(start, { timeout: 1500 }) ?? window.setTimeout(start, 300);
+    let idle = 0;
+    const whenIdle = () => {
+      if (cancelled) return;
+      idle = window.requestIdleCallback?.(start, { timeout: 3000 }) ?? window.setTimeout(start, 300);
+    };
+    const loaded =
+      document.readyState === "complete"
+        ? Promise.resolve()
+        : new Promise((resolve) => window.addEventListener("load", resolve, { once: true }));
+    Promise.all([loaded, document.fonts.ready]).then(whenIdle);
     return () => {
       cancelled = true;
       window.cancelIdleCallback?.(idle);

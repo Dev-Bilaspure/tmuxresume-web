@@ -12,7 +12,7 @@ const mona = localFont({
 const neon = localFont({
   src: "./fonts/MonaspaceNeon.woff2",
   variable: "--font-neon",
-  weight: "300 700",
+  weight: "400 700",
   display: "swap",
   adjustFontFallback: false,
 });
