@@ -1,9 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { captionOpacity, journeyProgress } from "@/lib/journey";
 import styles from "./Journey.module.css";
 
-type Caption = { at: number; text: string; hidden?: string; detail?: string; low?: boolean };
+type Caption = { at: number; text: string; hidden?: string; detail?: string };
 type Chapter = { id: string; travel: number; captions: Caption[] };
 
 const chapters: Chapter[] = [
@@ -12,10 +13,9 @@ const chapters: Chapter[] = [
     travel: 420,
     captions: [
       { at: 0.38, text: "Then you restart." },
-      { at: 0.52, text: "One command:", hidden: "tmuxresume resume shop" },
+      { at: 0.56, text: "One command brings it back.", hidden: "tmuxresume resume shop" },
       {
-        at: 0.92,
-        low: true,
+        at: 0.93,
         text: "Exactly as you left it.",
         detail:
           "Claude Code is back on its conversation, the editor has src/cart.js open again, and npm run dev waits at the prompt, because tmuxresume never runs a command for you.",
@@ -70,20 +70,30 @@ export function Journey({ children }: { children: ReactNode }) {
   useEffect(() => {
     const journey = root.current;
     if (!journey) return;
+    const sections = [...journey.querySelectorAll<HTMLElement>("[data-chapter]")];
+    const lines = [...journey.querySelectorAll<HTMLElement>("[data-at]")];
     let frame = 0;
     const update = () => {
       frame = 0;
       const leave = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.5)));
       journey.style.setProperty("--leave", leave.toFixed(3));
+      const progress = journeyProgress(sections);
+      for (const line of lines) {
+        const opacity = captionOpacity(progress, Number(line.dataset.at));
+        line.style.opacity = opacity.toFixed(3);
+        line.style.visibility = opacity > 0 ? "visible" : "hidden";
+      }
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
 
@@ -115,9 +125,27 @@ export function Journey({ children }: { children: ReactNode }) {
       <div className={styles.stage}>
         <div className={styles.pin}>
           <canvas ref={canvas} className={ready ? styles.ready : undefined} aria-hidden="true" />
+          <div className={styles.fog} />
+          {chapters.map(({ id, captions }, i) =>
+            captions.map(({ at, text, hidden, detail }, j) => (
+              <div key={text} className={styles.caption} data-at={i + at}>
+                {i > 0 && j === 0 ? (
+                  <h2 id={`${id}-title`} className={styles.line}>
+                    {text}
+                  </h2>
+                ) : (
+                  <p className={styles.line}>
+                    {text}
+                    {hidden && <span className="visually-hidden"> {hidden}</span>}
+                  </p>
+                )}
+                {detail && <p className={styles.detail}>{detail}</p>}
+              </div>
+            )),
+          )}
         </div>
       </div>
-      {chapters.map(({ id, travel, captions }, i) => (
+      {chapters.map(({ id, travel }, i) => (
         <section
           key={id}
           id={id}
@@ -127,25 +155,6 @@ export function Journey({ children }: { children: ReactNode }) {
           aria-labelledby={i === 0 ? "hero-title" : `${id}-title`}
         >
           {i === 0 && <div className={styles.intro}>{children}</div>}
-          {captions.map(({ at, text, hidden, detail, low }, j) => (
-            <div
-              key={text}
-              className={low ? `${styles.caption} ${styles.low}` : styles.caption}
-              style={{ "--at": at } as CSSProperties}
-            >
-              {i > 0 && j === 0 ? (
-                <h2 id={`${id}-title`} className={styles.line}>
-                  {text}
-                </h2>
-              ) : (
-                <p className={styles.line}>
-                  {text}
-                  {hidden && <span className="visually-hidden"> {hidden}</span>}
-                </p>
-              )}
-              {detail && <p className={styles.detail}>{detail}</p>}
-            </div>
-          ))}
         </section>
       ))}
       <div className={styles.tail} />
