@@ -326,7 +326,7 @@ check.
 | LCP (the headline is the largest element) | under 1.8 s lab; mobile throttled under 2.5 s |
 | CLS | under 0.05 |
 | INP | under 150 ms |
-| JavaScript before the page is usable | under 120 KB compressed |
+| JavaScript before the page is usable | the Next.js and React runtime (about 175 KB compressed) plus under 20 KB of our own; none of it blocks the headline |
 | 3D code, loaded after first paint | under 300 KB compressed |
 | Docs and guides pages | no 3D code at all |
 | Fonts | two subset woff2 files, preloaded, no layout shift |
