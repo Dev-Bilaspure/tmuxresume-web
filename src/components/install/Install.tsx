@@ -1,13 +1,24 @@
 import { CopyCommand } from "@/components/copy-command/CopyCommand";
 import { installCommand, repoUrl } from "@/lib/github";
+import { InstallTabs, type Method } from "./InstallTabs";
 import styles from "./Install.module.css";
 
-const methods = [
+const methods: Method[] = [
   { name: "Homebrew", command: installCommand, note: "macOS and Linux." },
   {
     name: "TPM",
     command: "set -g @plugin 'Dev-Bilaspure/tmuxresume'",
     note: "Add it to your tmux config and press prefix + I. The plugin downloads the release for your system.",
+  },
+  {
+    name: "Packages",
+    command: "sudo apt install ./tmuxresume_*_linux_amd64.deb",
+    note: (
+      <>
+        Download the .deb, .rpm or .apk for your system from the <a href={`${repoUrl}/releases`}>releases page</a>,
+        then install it with your package manager.
+      </>
+    ),
   },
   {
     name: "Go",
@@ -19,21 +30,21 @@ const methods = [
 export function Install() {
   return (
     <section id="install" className={styles.install} aria-labelledby="install-title">
-      <h2 id="install-title">Install it</h2>
-      <ul className={styles.methods}>
-        {methods.map(({ name, command, note }) => (
-          <li key={name}>
-            <h3>{name}</h3>
-            <CopyCommand command={command} />
-            <p>{note}</p>
-          </li>
-        ))}
-      </ul>
-      <p className={styles.then}>
-        Then run <code>tmuxresume init</code> once. It adds one line to your tmux config, asks about the two
-        opt-in features, and starts recording. Packages for Debian, Fedora and Alpine are on the{" "}
-        <a href={`${repoUrl}/releases`}>releases page</a>.
-      </p>
+      <div className={styles.pitch}>
+        <h2 id="install-title">Never rebuild a session by hand again.</h2>
+        <p>
+          Install it, run one command, and every tmux session is recorded from then on. It&apos;s a single binary
+          that runs on your machine and never touches the network.
+        </p>
+      </div>
+      <div className={styles.steps}>
+        <InstallTabs methods={methods} />
+        <div className={styles.panel}>
+          <h3>Then</h3>
+          <CopyCommand command="tmuxresume init" />
+          <p>It adds one line to your tmux config, asks about two optional features, and starts recording.</p>
+        </div>
+      </div>
     </section>
   );
 }
