@@ -1,10 +1,7 @@
 export const sections = [
   { id: "reboot", window: "reboot" },
-  { id: "by-hand", window: "by-hand" },
-  { id: "watcher", window: "watcher" },
-  { id: "history", window: "history" },
-  { id: "agents", window: "agents" },
-  { id: "lab", window: "lab" },
+  { id: "sessions", window: "sessions" },
+  { id: "rewind", window: "rewind" },
   { id: "install", window: "install" },
 ] as const;
 

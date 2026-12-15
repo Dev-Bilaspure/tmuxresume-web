@@ -1,13 +1,12 @@
-.reboot {
-  --travel: 420svh;
+.journey {
   position: relative;
-  height: calc(100svh + var(--travel));
 }
 
 .stage {
   position: sticky;
   top: 0;
   height: 100svh;
+  margin-bottom: -100svh;
   overflow: hidden;
 }
 
@@ -23,14 +22,19 @@
   opacity: 1;
 }
 
-.story {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
+.chapter {
+  position: relative;
+  height: var(--travel);
 }
 
-.story > * {
-  pointer-events: auto;
+.tail {
+  height: 100svh;
+}
+
+.intro {
+  position: relative;
+  opacity: calc(1 - var(--leave, 0));
+  transform: translateY(calc(var(--leave, 0) * -8svh));
 }
 
 .caption {
@@ -45,10 +49,11 @@
 }
 
 .low {
-  top: calc(var(--at) * var(--travel) + 74svh);
+  top: calc(var(--at) * var(--travel) + 70svh);
 }
 
 .line {
+  margin: 0;
   font-size: var(--step-2);
   font-stretch: 112%;
   font-weight: 720;
