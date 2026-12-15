@@ -56,7 +56,7 @@ const chapters: Chapter[] = [
 
 function supportsWebGL() {
   try {
-    return !!document.createElement("canvas").getContext("webgl2");
+    return !!document.createElement("canvas").getContext("webgl2", { failIfMajorPerformanceCaveat: true });
   } catch {
     return false;
   }
