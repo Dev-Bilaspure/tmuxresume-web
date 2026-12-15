@@ -2,6 +2,7 @@ import {
   InstancedBufferAttribute,
   InstancedBufferGeometry,
   Mesh,
+  DoubleSide,
   PlaneGeometry,
   ShaderMaterial,
   type Texture,
@@ -20,6 +21,8 @@ const vertexShader = /* glsl */ `
   uniform float uTime;
   uniform float uClock;
   uniform float uOpacity;
+  uniform float uMirror;
+  uniform float uFloor;
 
   attribute vec3 aHome;
   attribute vec4 aRect;
@@ -74,7 +77,9 @@ const vertexShader = /* glsl */ `
     vAlpha = show * aColor.a * uOpacity * mix(1.0, 0.7, loose);
     vUv = mix(aRect.xy, aRect.zw, uv);
 
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(pos + corner, 1.0);
+    vec4 world = modelMatrix * vec4(pos + corner, 1.0);
+    if (uMirror > 0.5) vAlpha *= (1.0 - smoothstep(0.0, 28.0, uFloor - world.y)) * 0.2;
+    gl_Position = projectionMatrix * viewMatrix * world;
   }
 `;
 
@@ -128,6 +133,7 @@ export function createGlyphs(glyphs: Glyph[], atlas: Atlas, texture: Texture, ce
     fragmentShader,
     transparent: true,
     depthWrite: false,
+    side: DoubleSide,
     uniforms: {
       uAtlas: { value: texture },
       uShatter: { value: 0 },
@@ -136,6 +142,8 @@ export function createGlyphs(glyphs: Glyph[], atlas: Atlas, texture: Texture, ce
       uTime: { value: 0 },
       uClock: { value: 0 },
       uOpacity: { value: 1 },
+      uMirror: { value: 0 },
+      uFloor: { value: 0 },
     },
   });
 
