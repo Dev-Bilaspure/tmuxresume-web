@@ -121,20 +121,77 @@ const db: Line[] = [
   [["shop=# ", "blue"]],
 ];
 
+const statusPane = (windows: Segment[]): Pane => ({
+  x: 0, y: 37, cols, rows: 1, z: 3, rank: 0, surface: "status", tone: "dim",
+  lines: [spread([["[shop] ", "saved"], ...windows], ['"shop" 14:32 15-Dec-26'], cols)],
+});
+
+const codeWindows: Segment[] = [["1:code*", "text"], " 2:tests 3:db"];
+const claudePane = (lines: Line[], cursor?: Pane["cursor"]): Pane => ({
+  x: 0, y: 0, cols: 66, rows: 37, z: 0, rank: 1, active: true, lines, cursor,
+});
+const editorPane = (lines: Line[]): Pane => ({ x: 67, y: 0, cols: 65, rows: 20, z: -8, rank: 2, lines });
+const serverPane = (lines: Line[], cursor?: Pane["cursor"]): Pane => ({
+  x: 67, y: 21, cols: 65, rows: 16, z: -4, rank: 3, lines, cursor,
+});
+
 const panes: Pane[] = [
-  {
-    x: 0, y: 37, cols, rows: 1, z: 3, rank: 0, surface: "status", tone: "ink",
-    lines: [spread(["[shop] ", "1:code* 2:tests 3:db"], ['"shop" 14:32 15-Dec-26'], cols)],
-  },
-  { x: 0, y: 0, cols: 66, rows: 37, z: 0, rank: 1, active: true, lines: claude, cursor: { row: 28, col: 4 } },
-  { x: 67, y: 0, cols: 65, rows: 20, z: -8, rank: 2, lines: editor },
-  {
-    x: 67, y: 21, cols: 65, rows: 16, z: -4, rank: 3, lines: server,
-    cursor: { row: 15, col: 25, when: "after" },
-  },
+  statusPane(codeWindows),
+  claudePane(claude, { row: 28, col: 4 }),
+  editorPane(editor),
+  serverPane(server, { row: 15, col: 25, when: "after" }),
   { x: 0, y: 0, cols, rows: 37, z: -45, rank: 4, alpha: 0.4, shift: [7, 6], lines: tests },
   { x: 0, y: 0, cols, rows: 37, z: -90, rank: 5, alpha: 0.25, shift: [14, 12], lines: db },
 ];
+
+const shell = (lines: Line[]): Pane => ({ x: 0, y: 0, cols, rows: 37, z: 0, rank: 1, active: true, lines });
+const session = (panes: Pane[]): Session => ({ cols, rows, cell: { w: 1, h: 2.1 }, panes });
+
+const morning: Line[] = [
+  [...prompt, "git pull"],
+  "Updating 3f2a1c9..8b7e4d2",
+  "Fast-forward",
+  [" src/cart.js      | 12 ", ["+++++++", "saved"], ["-----", "error"]],
+  [" src/discounts.js |  4 ", ["++", "saved"], ["--", "error"]],
+  " 2 files changed, 10 insertions(+), 7 deletions(-)",
+  [...prompt, "npm install"],
+  [["added 3 packages in 2s", "dim"]],
+  [...prompt],
+];
+
+const yesterday: Line[] = [
+  ...box(66, [[["*", "violet"], " Claude Code"], [["  ~/code/shop", "dim"]]]),
+  "",
+  [["> ", "dim"], "add discount codes to the cart"],
+  "",
+  "● I'll add a discounts module and apply the code in total().",
+  "",
+  [["● ", "saved"], "Write(src/discounts.js)"],
+  [["  └ Wrote 31 lines", "dim"]],
+  "",
+  [["● ", "saved"], "Update(src/cart.js)"],
+  [["  └ Updated src/cart.js with 4 additions", "dim"]],
+];
+
+export const history: { label: string; session: Session }[] = [
+  {
+    label: "10 minutes ago",
+    session: session([statusPane(codeWindows), claudePane(claude.slice(0, 14)), editorPane(editor), serverPane(server.slice(0, 12))]),
+  },
+  {
+    label: "1 hour ago",
+    session: session([statusPane(codeWindows), claudePane(claude.slice(0, 6)), editorPane(editor)]),
+  },
+  { label: "this morning", session: session([statusPane([["1:code*", "text"]]), shell(morning)]) },
+  { label: "yesterday", session: session([statusPane([["1:code*", "text"]]), claudePane(yesterday)]) },
+];
+
+export const label = (text: string): Session => ({
+  cols: text.length,
+  rows: 1,
+  cell: { w: 1, h: 2.1 },
+  panes: [{ x: 0, y: 0, cols: text.length, rows: 1, z: 0, rank: 0, tone: "dim", lines: [text] }],
+});
 
 export const shop: Session = { cols, rows, cell: { w: 1, h: 2.1 }, panes };
 

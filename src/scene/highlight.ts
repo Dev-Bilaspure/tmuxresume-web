@@ -1,7 +1,7 @@
 import type { Segment } from "./text";
 
 const keywords = new Set([
-  "import", "from", "export", "function", "const", "let", "return", "if", "throw", "new",
+  "import", "from", "export", "function", "const", "let", "return", "if", "throw", "new", "def", "for", "in",
 ]);
 
 const token = /(\/\/.*$)|("(?:[^"\\]|\\.)*")|(\b\d+(?:\.\d+)?\b)|(\b[A-Za-z_]\w*\b)/g;
