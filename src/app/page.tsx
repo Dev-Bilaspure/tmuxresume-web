@@ -1,5 +1,6 @@
 import { Hero } from "@/components/hero/Hero";
 import { Install } from "@/components/install/Install";
+import { Reboot } from "@/components/reboot/Reboot";
 import { StatusBar } from "@/components/status-bar/StatusBar";
 import { starCount } from "@/lib/github";
 import styles from "./page.module.css";
@@ -17,7 +18,9 @@ export default async function Home() {
   return (
     <>
       <main>
-        <Hero stars={stars} />
+        <Reboot>
+          <Hero stars={stars} />
+        </Reboot>
         {upcoming.map(({ id, title, line }) => (
           <section key={id} id={id} className={styles.section} aria-labelledby={`${id}-title`}>
             <h2 id={`${id}-title`}>{title}</h2>

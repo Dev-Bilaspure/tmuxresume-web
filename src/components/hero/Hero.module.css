@@ -52,3 +52,9 @@
   color: var(--text-dim);
   font: 500 var(--step--1) / 1.4 var(--font-mono);
 }
+
+@media (max-aspect-ratio: 11/10) {
+  .hero {
+    background: linear-gradient(rgb(13 18 24 / 0.86) 70%, rgb(13 18 24 / 0));
+  }
+}

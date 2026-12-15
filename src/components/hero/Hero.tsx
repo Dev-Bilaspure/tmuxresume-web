@@ -4,7 +4,7 @@ import styles from "./Hero.module.css";
 
 export function Hero({ stars }: { stars: number | null }) {
   return (
-    <section id="reboot" className={styles.hero} aria-labelledby="hero-title">
+    <div className={styles.hero}>
       <div className={styles.copy}>
         <h1 id="hero-title" className={styles.title}>
           Your tmux sessions survive the reboot.
@@ -19,6 +19,6 @@ export function Hero({ stars }: { stars: number | null }) {
           {stars !== null && <span className={styles.count}>{formatCount(stars)}</span>}
         </a>
       </div>
-    </section>
+    </div>
   );
 }
