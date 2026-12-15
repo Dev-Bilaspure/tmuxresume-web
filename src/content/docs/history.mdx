@@ -1,0 +1,99 @@
+---
+title: History and snapshots
+description: How long tmuxresume keeps older snapshots of each tmux session, how to list them with their times, and how to look at or rebuild one under another name.
+---
+
+Each time the watcher saves a session, the previous snapshot is kept in the
+session's history. You can list those older snapshots, look inside one, and
+rebuild one alongside the session you have now.
+
+## What's kept
+
+For each session, tmuxresume keeps:
+
+- the last 20 older snapshots,
+- plus the last one of each hour for a day,
+- plus the last one of each day for a week.
+
+So a busy afternoon doesn't push out yesterday's layout. Older snapshots that
+fall outside all three are deleted each time the session is saved.
+
+To keep more or fewer recent snapshots, set `history` under `[watch]` in the
+[config file](/docs/reference/configuration). The hourly and daily ones are
+kept besides those:
+
+```toml
+[watch]
+history = 20   # recent snapshots kept, besides hourly and daily ones
+```
+
+The watcher picks up the change without a restart.
+
+## Listing snapshots
+
+`tmuxresume history` lists a saved session's older snapshots, newest first,
+with the time each was saved:
+
+```console
+$ tmuxresume history web
+SNAPSHOT              SAVED                         WINDOWS  PANES  AGENTS
+20261215T171502.118Z  Dec 15 at 17:15:02 (25m ago)  3        4      2
+20261215T164830.904Z  Dec 15 at 16:48:30 (51m ago)  3        3      2
+20261215T093512.377Z  Dec 15 at 09:35:12 (8h ago)   2        3      1
+20261214T182044.560Z  Dec 14 at 18:20:44 (23h ago)  2        2      1
+
+Restore one with: tmuxresume resume web --snapshot <SNAPSHOT>
+```
+
+The snapshot id is the time it was saved, in UTC. The `SAVED` column shows the
+same time in your local time zone, to the second, so snapshots taken minutes
+apart can be told apart. The current snapshot, the one `tmuxresume resume web`
+uses, isn't listed.
+
+## Looking inside a snapshot
+
+`tmuxresume show` takes `--snapshot` too, and prints what that snapshot holds:
+its windows, each pane's directory, and what was running in it.
+
+```sh
+tmuxresume show web --snapshot 20261215T093512.377Z
+```
+
+## Rebuilding a snapshot
+
+To rebuild an older snapshot next to the session you have now, give it another
+name with `--as`:
+
+```sh
+tmuxresume resume web --snapshot 20261215T093512.377Z --as web-old
+```
+
+This rebuilds the snapshot as a new session called `web-old` and attaches to
+it, the same way `resume` rebuilds any session: agents reopen on their
+conversations and commands are handled as described in
+[What comes back](/docs/what-comes-back). Add `-d` to rebuild it without
+attaching.
+
+If `web` isn't running, you can leave out `--as` and the snapshot is rebuilt
+under its own name. If it is running, `resume` refuses rather than touch it:
+
+```console
+$ tmuxresume resume web --snapshot 20261215T093512.377Z
+tmuxresume: web is running; rebuild the snapshot under another name with --as
+```
+
+The name given to `--as` must not already be running, and, like any tmux
+session name, can't contain `.` or `:`.
+
+## Completing snapshot ids
+
+With [shell completion](/docs/completion) set up, pressing Tab after
+`--snapshot` offers the session's snapshots, newest first, each described by
+when it was saved and what it holds, such as
+`Dec 15 at 17:15:02, 3 windows, 4 panes, 2 agents`. Type the session name
+before `--snapshot`, so completion knows which session to list.
+
+## If the current snapshot is damaged
+
+If a session's current snapshot can't be read, tmuxresume uses the newest
+readable one from its history instead, and warns you which one it used.

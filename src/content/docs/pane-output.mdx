@@ -1,0 +1,76 @@
+---
+title: Pane output
+description: Optionally bring tmux panes back showing their last output, such as a failing test or a stack trace. Off by default; how to turn it on, store and delete it.
+---
+
+With pane output on, each shell and command pane comes back showing what it
+showed before, above a fresh prompt: the failing test, the stack trace, where
+the log stopped.
+
+<Warning>
+
+Saved output holds whatever was printed in the pane, passwords and tokens
+included. Leave it off if that matters on your machine.
+
+</Warning>
+
+## Turning it on
+
+Pane output is off unless you turn it on. [`tmuxresume init`](/docs/first-run)
+offers it:
+
+```console
+Also bring back what your panes showed, such as the last test run?
+It is kept on disk, readable only by you, and may include secrets that were printed. [y/N] y
+✓ Turned on scrollback in ~/.config/tmuxresume/config.toml: the last 2000 lines of each pane come back.
+```
+
+Answering yes sets `scrollback = 2000` in your config file. To set it by hand,
+or to choose another number of lines, use `scrollback` under `[restore]` in the
+[config file](/docs/reference/configuration):
+
+```toml
+[restore]
+scrollback = 2000   # lines of output each pane brings back; 0 is off
+```
+
+The watcher picks up the change without a restart. `tmuxresume doctor` shows
+whether pane output is on and how many lines each pane brings back.
+
+## What comes back
+
+Each pane brings back its last 2000 lines, or the number you chose, with their
+colours. The prompt line the cursor was on, and blank lines at the end, are
+left out, so the output sits right above the new prompt. A window or pane you
+bring back with [`tmuxresume reopen`](/docs/reopen) shows its output too.
+
+Two kinds of pane are left out:
+
+- **Coding agents.** Claude Code, Codex and OpenCode show their own
+  conversation when they [resume](/docs/agents), so their old screen isn't
+  saved.
+- **Full-screen programs** such as vim or less. What comes back is the shell
+  the program was started from, not the program's screen.
+
+## When it's read
+
+A pane is read again only after it has printed something, at most every five
+seconds, and its file is written only if the output changed. A pane that sits
+idle isn't read again. It also means a sudden power cut can lose the last few
+seconds of output.
+
+## Where it's kept
+
+The output is kept beside the snapshots, one file per pane, readable only by
+you, in `~/.local/state/tmuxresume/<socket>/sessions/<session>/scrollback/`.
+`<socket>` is `default` unless you use another tmux socket.
+
+When a session is saved, the output of panes that none of its snapshots have
+any more, including the older ones in [history](/docs/history), is deleted.
+
+## Deleting it
+
+- Set `scrollback = 0` under `[restore]` to turn pane output off. That deletes
+  all of it.
+- `tmuxresume forget <session>` deletes a session's output, along with its
+  snapshots and history.

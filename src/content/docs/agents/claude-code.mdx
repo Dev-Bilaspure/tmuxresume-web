@@ -1,0 +1,83 @@
+---
+title: Claude Code
+description: How tmuxresume finds the Claude Code conversation open in each tmux pane, which flags it carries over, and how it resumes the conversation after a reboot.
+---
+
+A Claude Code pane comes back with `claude --resume <id>`, in the
+conversation's directory, with the flags it was started with. See
+[How agents come back](/docs/agents) for what all three agents have in common.
+
+## How the conversation is found
+
+Claude Code keeps a small file per running instance under
+`~/.claude/sessions/`, which says which conversation is open. tmuxresume reads
+the file that belongs to the pane's `claude` process, which gives it the
+conversation's id and directory.
+
+If there's no such file, tmuxresume falls back to the id on the command line,
+given with `--resume`, `-r` or `--session-id`. If neither says, the pane is
+saved without an id, and comes back on Claude Code's picker.
+
+tmuxresume recognises `claude` whether it runs as its own binary or through
+`node`, `bun` or `deno`. One-off commands, such as `claude -p` or
+`claude mcp`, aren't treated as conversations.
+
+### `/clear` and `/resume`
+
+A pane that moved to another conversation with `/clear` or `/resume` comes back
+on the one it had open last, since Claude Code updates its file when you
+switch.
+
+### Names
+
+If you named the conversation with `/rename`, the name is saved alongside the
+id and shown by `tmuxresume show`. A name Claude Code made up on its own isn't
+kept.
+
+## Flags carried over
+
+| Flag | Takes a value |
+| --- | --- |
+| `--model` | yes |
+| `--permission-mode` | yes |
+| `--effort` | yes |
+| `--agent` | yes |
+| `--add-dir` | yes |
+| `--settings` | yes |
+| `--mcp-config` | yes |
+| `--dangerously-skip-permissions` | no |
+| `--verbose` | no |
+
+Values can be written as `--model opus` or `--model=opus`. A `--settings` or
+`--mcp-config` value given as inline JSON, rather than a file path, is left
+out. Other flags aren't carried over.
+
+## How it's restored
+
+| What was saved | On resume |
+| --- | --- |
+| A conversation | `claude --resume <id>` plus the flags |
+| No conversation started yet | `claude` plus the flags |
+| A conversation whose transcript is gone | `claude --resume` plus the flags, which opens the picker |
+| No id found | `claude --resume` plus the flags, which opens the picker |
+
+A conversation counts as started once Claude Code has written its transcript
+under `~/.claude/projects/`. When the transcript has gone since it was saved,
+`tmuxresume resume` tells you:
+
+```console
+warning: Claude session auth work has no transcript any more, opening the picker instead
+```
+
+## `CLAUDE_CONFIG_DIR`
+
+If you set `CLAUDE_CONFIG_DIR`, tmuxresume reads Claude Code's data from there
+instead of `~/.claude`, as Claude itself does: `sessions/` for the running
+instances and `projects/` for the transcripts. tmuxresume reads the variable
+from its own environment, so the watcher has to see the same value as Claude
+Code.
+
+## Version checked against
+
+Checked against Claude Code 2.1.341 with `test/claude/run.sh` in the
+tmuxresume repository, which runs the real CLI in Docker.

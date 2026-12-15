@@ -1,0 +1,127 @@
+---
+title: What comes back
+description: What tmuxresume saves for each tmux window and pane, which commands it starts again on resume, which it only types at the prompt, and what isn't saved.
+---
+
+tmuxresume saves each session's windows and panes, the directory each pane was
+in, and what was running in it. On resume, every pane gets a fresh shell, and
+what was running is handled according to what it was.
+
+## At a glance
+
+| In the pane | Saved | On resume |
+| --- | --- | --- |
+| A shell | its directory | a fresh shell in that directory |
+| Claude Code | session id, name, key flags | `claude --resume <id>` in the session's directory |
+| Codex | thread id, name, key flags | `codex resume <id>` in the thread's directory |
+| OpenCode | session id, title, key flags | `opencode --session <id>` in the session's directory |
+| A viewer: `vim`, `less`, `htop`, `tail -f`, … | the command line | started again |
+| Anything else: `npm run dev`, `ssh`, … | the command line | typed at the prompt, not run; press Enter |
+
+To see what a saved session holds before you resume it, use
+`tmuxresume show`:
+
+```console
+$ tmuxresume show web
+web, saved Dec 15 at 14:15:02 (3h ago)
+* 1: editor
+    ~/src/web      claude  auth work (9f0a1b2c3d4e) --model opus
+    ~/src/web      shell
+  2: server
+    ~/src/web/api  command  npm run dev
+  3: logs
+    ~/src/web/api  command  tail -f log/dev.log
+```
+
+The `*` marks the window that was active. To see the exact tmux commands a
+resume would run, without running them, add `--dry-run` to
+`tmuxresume resume`.
+
+## Windows and panes
+
+Every window comes back at its original index and name, every pane in its
+original directory and layout. The window and pane that were active are
+selected again, and a zoomed pane is zoomed again. A window whose name tmux set
+automatically keeps being named by tmux.
+
+If a pane's directory no longer exists, the pane opens in your home directory
+and `tmuxresume resume` prints a warning.
+
+## Coding agents
+
+Claude Code, Codex and OpenCode panes reopen on the conversation they had open,
+with flags like `--model` kept. [How agents come back](/docs/agents) covers
+this in detail.
+
+## Viewers are started again
+
+These programs only show something, so they're started again on resume:
+
+`vi`, `vim`, `nvim`, `view`, `nano`, `hx`, `less`, `more`, `man`, `tail`,
+`top`, `htop`, `btop`, `tig` and `lazygit`.
+
+That holds unless the command line has an option that runs commands or writes
+files, such as `vim -c` or `less -o`. Then it's typed at the prompt like any
+other command. The options that do this:
+
+| Program | Options that keep it from starting again |
+| --- | --- |
+| `vi`, `vim`, `nvim`, `view` | `-c`, `-S`, `-s`, `-w`, `-W`, `-l`, `-e`, `-E`, `-u`, `-U`, `--cmd`, `--remote…`, `--headless`, `--embed`, `--listen` |
+| `less` | `-o`, `-O`, `--log-file`, `--LOG-FILE` |
+| `man` | `-P`, `-H`, `--pager`, `--html` |
+
+Short options are checked letter by letter, so `vim -Rc` counts as `-c`.
+Anything after `--` is taken as a file name.
+
+A startup command given with `+` is allowed only if it's a line number such as
+`+42`, a search such as `+/TODO` (with no further `/` or `|`), or `+F` or `+G`
+for `less`. Any other `+` command keeps the program from starting again.
+
+## Other commands are typed, not run
+
+Anything else, like `npm run dev`, `make watch` or `ssh`, is typed at the
+prompt but not run, so you press Enter when you're ready. Re-running an
+arbitrary command after a reboot is rarely what you want.
+
+### Listing commands that are safe to start
+
+You can list the commands that are safe to start under `run` in the
+`[restore]` section of the [config file](/docs/reference/configuration):
+
+```toml
+[restore]
+run = ["npm run dev", "make watch"]
+```
+
+Each entry is matched against the whole command line, as `tmuxresume show`
+prints it. `*` matches any run of characters and `?` any single one, so
+`"npm run *"` covers every npm script.
+
+## Commands are saved the way you typed them
+
+A tool that runs through an interpreter, such as `pnpm dev` or a Python CLI,
+shows up in the process list as something like `node /…/bin/pnpm dev`.
+tmuxresume saves it by its name, as `pnpm dev`, as long as a new pane would
+find it. That means a new tmux pane's `PATH` finds that same file by name, and
+the file's first line asks for the same interpreter. A command saved this way
+keeps working after a version manager moves to a new interpreter.
+
+A tool found only through a virtualenv, or another `PATH` set up after the pane
+started, keeps its full path, since a new pane wouldn't find it by name.
+
+When the program in a pane is a shell started from the prompt, as with
+`nix develop`, what's saved is the command you typed to start it.
+
+Commands are typed into tmux's default shell, quoted for that shell. A command
+that can't be quoted safely for it, or that contains control characters, isn't
+typed, and `tmuxresume resume` prints a warning instead.
+
+## What isn't saved
+
+Environment variables and the inner state of running programs aren't saved.
+A pane that was running `npm run dev` comes back with the command at the
+prompt, not with the server's memory; an editor comes back on the files named
+on its command line, not on the buffers you opened later.
+
+If you want panes to come back showing their old output, turn on
+[pane output](/docs/pane-output).

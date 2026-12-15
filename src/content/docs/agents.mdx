@@ -1,0 +1,94 @@
+---
+title: How agents come back
+description: How tmuxresume reopens Claude Code, Codex and OpenCode panes on the conversation they had open, by id, and what it does when it can't tell which one.
+---
+
+A pane running Claude Code, Codex or OpenCode comes back on the conversation it
+had open, in that conversation's directory, with the flags it was started with,
+such as `--model`.
+
+## Resumed by id, not by name
+
+Each agent is resumed by the conversation's id rather than by its name, since
+names change and two conversations can share one. The name is saved too, but
+only so `tmuxresume show` and the warnings below can tell you which
+conversation they mean.
+
+On resume, the pane gets a fresh shell and the agent's own resume command is
+typed into it and run:
+
+| Agent | On resume |
+| --- | --- |
+| Claude Code | `claude --resume <id>` |
+| Codex | `codex resume <id>` |
+| OpenCode | `opencode --session <id>` |
+
+The flags that were carried over are added to that command.
+
+## When no conversation had started
+
+A pane whose agent hadn't started a conversation yet comes back as a fresh one:
+plain `claude`, `codex` or `opencode`, with the same flags. There's nothing to
+resume, so tmuxresume doesn't open a picker.
+
+## When it can't tell, or the conversation is gone
+
+If a conversation has since been deleted, or tmuxresume can't tell which one a
+pane had, the pane opens the agent's own picker instead of guessing:
+
+- Claude Code opens `claude --resume`, which lists your conversations.
+- Codex opens `codex resume`, which lists the threads in that directory.
+- OpenCode starts plain `opencode`, where `/sessions` lists them.
+
+When a saved conversation no longer exists, `tmuxresume resume` says so, for
+example:
+
+```console
+warning: Codex thread auth work no longer exists, opening the picker instead
+```
+
+## What's common to all three
+
+- **Found while you work.** The watcher records which conversation each agent
+  pane has open as part of every snapshot, so a pane that switches
+  conversations is saved on the one it had open last.
+- **Only interactive sessions.** One-off commands such as `claude -p`,
+  `codex exec` or `opencode run` aren't conversations to resume. They're saved
+  like any other command: typed at the prompt, not run. See
+  [What comes back](/docs/what-comes-back).
+- **A short list of flags.** Only flags worth bringing to a resumed session
+  are kept, such as the model, and the list is checked again on restore, so an
+  edited snapshot can't add others. A value given as inline JSON, which can
+  define commands, is left out.
+- **The conversation's directory.** The pane comes back in the directory the
+  conversation belongs to. If that directory no longer exists, the pane opens
+  in your home directory and you get a warning.
+- **Pane output is left out.** With [pane output](/docs/pane-output) on, agent
+  panes still don't bring back their old screen, since the agent shows its own
+  conversation when it resumes.
+- **Spaced out.** When `tmuxresume resume --all` or
+  [restore on start](/docs/after-a-reboot) rebuilds your sessions, the agent
+  panes in each session are started a second apart rather than all at once.
+
+`tmuxresume show` lists what each agent pane will resume: the conversation's
+name and the end of its id, or `(new conversation)`, or `(unknown session)` when
+it couldn't tell, followed by the flags kept.
+
+<Note>
+
+Restore on start is off by default because, when it's on, starting tmux also
+starts every Claude Code, Codex and OpenCode session you had open, before
+you've asked for anything.
+
+</Note>
+
+## Each agent
+
+Each agent tells tmuxresume about its conversations in a different way:
+
+- [Claude Code](/docs/agents/claude-code): a small file per running instance
+  says which conversation is open.
+- [Codex](/docs/agents/codex): the pane's title is matched against Codex's list
+  of thread names.
+- [OpenCode](/docs/agents/opencode): the pane's title is looked up in
+  OpenCode's database.
